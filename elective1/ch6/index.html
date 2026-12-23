@@ -1,0 +1,992 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>選修物理 I 第六章 萬有引力定律</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06142b; --panel:#0b2147; --panel2:#0f2c5c; --line:rgba(120,190,255,.18);
+  --ink:#e8f1ff; --mute:#9fb6d9; --cyan:#36e0ff; --yellow:#ffd84d; --pink:#ff7aa8;
+  --orange:#ff9f43; --green:#3ee08f; --red:#ff5a5a; --radius:16px;
+  --tools-w:250px; --rail-w:60px; --side:var(--tools-w);
+}
+body.tools-min{--side:var(--rail-w)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink); background-color:var(--bg);
+  background-image:
+    linear-gradient(rgba(80,150,255,.07) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(80,150,255,.07) 1px,transparent 1px);
+  background-size:32px 32px;
+  font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif; line-height:1.6;
+  padding-left:var(--side); transition:padding-left .2s;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+input{font:inherit}
+
+/* ---------- Hero & nav ---------- */
+.hero{position:relative;min-height:340px;display:flex;align-items:flex-end;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero::before{content:"";position:absolute;inset:0;background:url(assets/slides/slide01.jpg) right 50%/max(180%,1100px) auto no-repeat;opacity:.45;-webkit-mask-image:linear-gradient(180deg,#000 45%,transparent 75%);mask-image:linear-gradient(180deg,#000 45%,transparent 75%)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,20,43,.1),rgba(6,20,43,.95))}
+.hero-in{position:relative;z-index:1;padding:40px 24px 28px;max-width:1200px;width:100%;margin:0 auto}
+.kicker{color:var(--cyan);font-weight:700;letter-spacing:.12em;font-size:14px}
+.hero h1{margin:6px 0 4px;font-size:clamp(32px,5vw,56px);font-weight:900;letter-spacing:.04em;text-shadow:0 0 24px rgba(54,224,255,.35)}
+.hero p{margin:0;color:var(--mute);font-size:17px}
+nav.top{position:sticky;top:0;z-index:50;background:rgba(6,20,43,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.top .in{max-width:1200px;margin:0 auto;padding:10px 24px;display:flex;gap:8px;flex-wrap:wrap}
+nav.top a{color:var(--ink);text-decoration:none;padding:6px 14px;border-radius:999px;border:1px solid var(--line);font-size:15px;background:var(--panel)}
+nav.top a:hover,nav.top a.on{border-color:var(--cyan);color:var(--cyan)}
+nav.top a b{color:var(--yellow);margin-right:6px}
+@media(max-width:700px){nav.top .in{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:8px 16px}nav.top .in::-webkit-scrollbar{display:none}nav.top a{white-space:nowrap}main{padding:8px 16px 80px}}
+
+main{max-width:1200px;margin:0 auto;padding:8px 24px 80px}
+
+/* ---------- Units ---------- */
+.unit{scroll-margin-top:64px;padding:36px 0 12px;border-bottom:1px dashed var(--line)}
+.unit-head{display:flex;gap:16px;align-items:flex-start;margin-bottom:18px}
+.tag{flex:none;font-weight:900;font-size:22px;color:#06142b;background:var(--yellow);border-radius:12px;padding:6px 12px;box-shadow:0 0 18px rgba(255,216,77,.35)}
+.unit-head h2{margin:0;font-size:clamp(24px,3vw,32px);line-height:1.25}
+.unit-head ul{margin:6px 0 0;padding-left:20px;color:var(--mute)}
+.unit-head li{margin:2px 0}
+.grid-a{display:grid;grid-template-columns:3fr 1fr;gap:18px;align-items:start}
+.grid-b{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;margin-top:18px;align-items:start}
+@media(max-width:900px){.grid-a,.grid-b{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.card h3{margin:0 0 10px;font-size:16px;color:var(--cyan);display:flex;align-items:center;gap:8px;letter-spacing:.05em}
+.card h3 .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--cyan);color:#06142b;font-size:13px;font-weight:900}
+
+/* ---------- Carousel ---------- */
+.carousel{outline:none}
+.car-stage{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;touch-action:pan-y}
+.car-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .45s;user-select:none;-webkit-user-drag:none}
+.car-stage img.on{opacity:1}
+.car-btn{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;border:none;border-radius:10px;background:rgba(6,20,43,.6);font-size:34px;line-height:1;opacity:.75}
+.car-btn:hover{opacity:1;background:rgba(54,224,255,.35)}
+.car-btn.prev{left:8px}.car-btn.next{right:8px}
+.car-fs{position:absolute;top:8px;right:8px;border:none;border-radius:8px;background:rgba(6,20,43,.6);padding:4px 10px;font-size:18px}
+.car-stage:fullscreen{border-radius:0}
+.car-bar{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.dots{display:flex;gap:6px}
+.dot{width:12px;height:12px;border-radius:50%;border:none;background:rgba(159,182,217,.35);padding:0}
+.dot.on{background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+.count{color:var(--mute);font-size:14px}
+
+/* ---------- Infographic crop ---------- */
+.info-crop{width:100%;border-radius:12px;background-repeat:no-repeat;cursor:zoom-in;border:1px solid var(--line);background-color:#f6f3ec;transition:transform .2s}
+.info-crop:hover{transform:scale(1.02)}
+.cap{color:var(--mute);font-size:13px;margin-top:6px;text-align:center}
+
+/* ---------- Interactive ---------- */
+.viz svg{width:100%;height:auto;display:block;background:rgba(3,12,28,.55);border-radius:12px;border:1px solid var(--line);touch-action:none}
+.viz .lbl{fill:var(--ink);font-size:15px;font-weight:700;paint-order:stroke;stroke:#06142b;stroke-width:4px}
+.viz .sm{font-size:13px;font-weight:500}
+sup.ex{font-size:.72em;line-height:0;position:relative;top:-.05em;margin-left:.04em;font-weight:inherit}
+.handle{cursor:grab;fill:#fff;stroke:var(--cyan);stroke-width:3}
+.handle:hover{fill:var(--cyan)}
+.readout{margin-top:10px;background:rgba(3,12,28,.55);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:16px}
+.readout .big{font-size:20px;font-weight:700}
+.y{color:var(--yellow)}.c{color:var(--cyan)}.p{color:var(--pink)}.o{color:var(--orange)}.g{color:var(--green)}.r{color:var(--red)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.seg button,.btn{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 14px;font-size:14px}
+.seg button.on,.btn.pri{background:var(--cyan);color:#06142b;border-color:var(--cyan);font-weight:700}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:10px;font-size:15px}
+.ctrl input[type=range]{accent-color:var(--cyan);width:150px;vertical-align:middle}
+.hint{color:var(--mute);font-size:13px;margin:6px 0 0}
+
+/* ---------- Quiz ---------- */
+.q{padding:10px 0;border-bottom:1px dashed var(--line)}
+.qt{margin:0 0 8px;font-size:16px}
+.qt b{color:var(--yellow);margin-right:4px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.opt{text-align:left;border:1px solid var(--line);background:rgba(3,12,28,.5);border-radius:10px;padding:7px 10px;font-size:15px;display:flex;gap:8px;align-items:center}
+.opt span{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border-radius:6px;background:var(--panel2);font-size:12px;font-weight:700}
+.opt:hover{border-color:var(--cyan)}
+.answered .opt{cursor:default}
+.opt.right{border-color:var(--green);background:rgba(62,224,143,.18)}
+.opt.wrong{border-color:var(--red);background:rgba(255,90,90,.18)}
+.exp{margin:6px 0 0;font-size:14px;display:none}
+.exp.ok{display:block;color:var(--green)}.exp.no{display:block;color:#ffb3b3}
+.q-foot{display:flex;justify-content:space-between;align-items:center;padding-top:10px}
+.score{font-weight:700;color:var(--yellow)}
+
+/* ---------- YouTube ---------- */
+.yt-player{aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.yt-player iframe{width:100%;height:100%;border:0;display:block}
+.yt-bar{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.yt-bar a{color:var(--cyan);font-size:14px}
+
+.yt-empty{border:1px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--mute);background:rgba(3,12,28,.4)}
+.yt-empty p{margin:0 0 6px}
+/* ---------- Review ---------- */
+.review-grid{display:grid;grid-template-columns:2fr 1fr;gap:18px;align-items:start}
+@media(max-width:900px){.review-grid{grid-template-columns:1fr}}
+.full-info{width:100%;border-radius:12px;cursor:zoom-in;display:block}
+video{width:100%;border-radius:12px;background:#000;display:block}
+
+/* ---------- Lightbox / big overlay ---------- */
+.overlay{position:fixed;inset:0;z-index:2000;background:rgba(2,8,20,.88);display:none;place-items:center;padding:20px}
+.overlay.on{display:grid}
+.overlay img{max-width:96vw;max-height:94vh;border-radius:10px}
+#bigShow .bignum{font-size:min(38vw,60vh);font-weight:900;line-height:1;color:var(--yellow);text-shadow:0 0 60px rgba(255,216,77,.5);font-variant-numeric:tabular-nums}
+#bigShow .bigsub{text-align:center;color:var(--mute);font-size:22px;margin-top:10px}
+#bigShow.alarm .bignum{color:var(--red);animation:blink .5s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+
+/* ---------- Tools panel ---------- */
+/* 左側直式工具列：固定在左邊、整個高度；頁面內容用 body 的 padding-left 讓位，所以不會被遮住。
+   收合時變成 60px 寬的圖示列（body.tools-min）。 */
+.tools{position:fixed;left:0;top:0;bottom:0;width:var(--side);z-index:1000;background:rgba(11,33,71,.98);border-right:1px solid rgba(54,224,255,.45);box-shadow:4px 0 24px rgba(0,0,0,.35);display:flex;flex-direction:column;transition:width .2s}
+.tools-head{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:12px;background:linear-gradient(180deg,#123a78,#0e2d5f);user-select:none;font-weight:700;white-space:nowrap}
+.tools-head button{border:none;background:rgba(255,255,255,.14);border-radius:8px;width:34px;height:30px;font-size:16px;flex:none}
+.tools-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px 14px 16px}
+.tool-tabs{display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:12px}
+.tool-tabs button{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 10px;font-size:15px;display:flex;align-items:center;gap:8px;text-align:left;white-space:nowrap}
+.tool-tabs i{font-style:normal;font-size:20px;line-height:1}
+.tool-tabs button.on{background:var(--cyan);color:#06142b;font-weight:700;border-color:var(--cyan)}
+.tools.min .tools-head{justify-content:center;padding:12px 0}
+.tools.min .tools-head .lbl,.tools.min .tool-tabs span,.tools.min .tool-pane{display:none!important}
+.tools.min .tools-body{padding:10px 8px}
+.tools.min .tool-tabs button{justify-content:center;padding:10px 0}
+.tool-pane{display:none}.tool-pane.on{display:block}
+.trow{display:flex;gap:6px;align-items:center;margin:8px 0;flex-wrap:wrap}
+.trow input[type=number]{width:70px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:#06142b;color:var(--ink)}
+.tbtn{flex:1;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:7px 4px;font-size:14px}
+.tbtn.on{border-color:var(--cyan);color:var(--cyan)}
+.tbig{width:100%;border:none;border-radius:12px;padding:10px;font-size:17px;font-weight:900;background:linear-gradient(90deg,var(--yellow),#ffb84d);color:#06142b;margin:6px 0}
+.tbig.stop{background:linear-gradient(90deg,var(--pink),var(--red));color:#fff}
+.lot-num{text-align:center;font-size:72px;font-weight:900;color:var(--yellow);line-height:1.1;font-variant-numeric:tabular-nums;min-height:80px}
+.lot-hist{display:flex;flex-wrap:wrap;gap:4px;min-height:24px;font-size:13px}
+.lot-hist span{background:var(--panel2);border-radius:6px;padding:1px 7px}
+.lot-info{font-size:13px;color:var(--mute)}
+.chk{font-size:14px;display:flex;gap:6px;align-items:center}
+.timer-disp{text-align:center;font-size:64px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--cyan);line-height:1.15}
+.timer-disp.alarm{color:var(--red);animation:blink .5s steps(2) infinite}
+.swatches{display:flex;gap:8px;margin:8px 0}
+.sw{width:30px;height:30px;border-radius:50%;border:3px solid transparent;padding:0}
+.sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--cyan)}
+#ink{position:fixed;inset:0;z-index:900;pointer-events:none}
+#ink.active{pointer-events:auto;cursor:crosshair}
+body.inking .tools{box-shadow:inset 0 0 0 3px var(--pink),4px 0 24px rgba(0,0,0,.35)}
+@media(max-width:700px){:root{--tools-w:210px;--rail-w:52px}}
+.info-strip{margin-bottom:18px}
+.stack{display:grid;gap:18px;align-content:start}
+.info-strip .info-crop{max-width:860px;margin:0 auto}
+.vec{position:relative;display:inline-block;font-style:italic}.vec::after{content:'';position:absolute;left:10%;right:0;top:-.08em;height:.32em;background:no-repeat center/100% 100% url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 8'><path d='M0 4H17M13 1L18 4L13 7' fill='none' stroke='%23e8f1ff' stroke-width='1.6'/></svg>")}
+@media(max-width:700px){.hero::before{background-size:1500px auto;background-position:60% 100%}}
+</style>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <div class="kicker">高中選修物理 I（龍騰版）· 第六章</div>
+    <h1>萬有引力定律</h1>
+    <p>6-1 克卜勒行星運動定律 ｜ 6-2 牛頓的萬有引力定律 ｜ 6-3 重力與重力加速度 ｜ 6-4 人造衛星與天體運動</p>
+  </div>
+</header>
+
+<nav class="top"><div class="in">
+  <a href="../" title="回到選修物理 I 目錄"><b>⌂</b>選修物理 I</a>
+  <a href="#s1"><b>6-1</b>克卜勒定律</a>
+  <a href="#s2"><b>6-2</b>萬有引力</a>
+  <a href="#s3"><b>6-3</b>重力加速度</a>
+  <a href="#s4"><b>6-4</b>人造衛星</a>
+  <a href="#review"><b>★</b>總複習</a>
+</div></nav>
+
+<main>
+
+<!-- ================= 6-1 ================= -->
+<section class="unit" id="s1">
+  <div class="unit-head"><span class="tag">6-1</span><div>
+    <h2>克卜勒行星運動定律</h2>
+    <ul><li>軌道是橢圓、太陽在一個焦點；相等時間掃過相等面積，近日點快、遠日點慢（r近 v近 = r遠 v遠）</li><li>週期定律 R³/T² = k，k 只由中心天體決定；繞太陽時用 AU 與年，R³ = T²</li></ul>
+  </div></div>
+  <div class="grid-a">
+    <div class="card"><h3><span class="n">1</span>NotebookLM 簡報</h3><div class="carousel" data-slides="3,4,5,6,7"></div></div>
+    <div class="card"><h3><span class="n">4</span>資訊圖表重點</h3><div class="info-crop" data-crop="s1" role="img" aria-label="資訊圖表：克卜勒行星運動定律"></div><div class="cap">點一下放大全圖</div></div>
+  </div>
+  <div class="grid-b">
+    <div class="card viz"><h3><span class="n">2</span>互動視覺化：行星軌道模擬器</h3>
+      <svg id="v1" viewBox="0 0 520 320"></svg>
+      <div class="ctrl">
+        <label>半長軸 a = <b id="v1av"></b> AU <input type="range" id="v1a" min="0.4" max="20" step="0.01" value="1.52"></label>
+        <label>離心率 e = <b id="v1ev"></b> <input type="range" id="v1e" min="0" max="0.97" step="0.001" value="0.5"></label>
+      </div>
+      <div class="ctrl"><button class="btn pri" id="v1go">⏸ 暫停</button><label class="chk"><input type="checkbox" id="v1sec" checked> 顯示 12 個「相等時間」扇形</label></div>
+      <div class="seg" id="v1pre" style="margin-top:10px"><button data-pv="1,0.017">地球</button><button data-pv="1.52,0.093">例題 6-1-1 火星</button><button data-pv="4,0.3">例題 6-1-2 a = 4 AU</button><button data-pv="17.8,0.967">例題 6-1-3 哈雷彗星</button><button data-pv="1.5,0.5">誇張的橢圓</button><button data-pv="2,0">正圓軌道</button></div>
+      <div class="readout" id="v1out"></div>
+      <p class="hint">動畫中每一圈都約 9 秒，方便比較；實際週期看讀數。扇形是行星在相等時間（T/12）內掃過的區域：靠近太陽的又短又寬，遠離太陽的又細又長，面積都一樣。</p>
+    </div>
+    <div class="card"><h3><span class="n">3</span>隨堂評量</h3><div class="quiz" data-quiz="s1"></div></div>
+  </div>
+</section>
+
+<!-- ================= 6-2 ================= -->
+<section class="unit" id="s2">
+  <div class="unit-head"><span class="tag">6-2</span><div>
+    <h2>牛頓的萬有引力定律</h2>
+    <ul><li>F = GMm/r²，G = 6.67 × 10⁻¹¹ N·m²/kg²；r 從球心量起；兩物體受力大小相等、方向相反</li><li>月球檢驗：月球距地心 60R，向心加速度約 g/3600 = 2.72 × 10⁻³ m/s²；卡文迪什扭秤測出 G，「秤地球」</li></ul>
+  </div></div>
+  <div class="grid-a">
+    <div class="card"><h3><span class="n">1</span>NotebookLM 簡報</h3><div class="carousel" data-slides="8,9,10,11,12"></div></div>
+    <div class="card"><h3><span class="n">4</span>資訊圖表重點</h3><div class="info-crop" data-crop="s2" role="img" aria-label="資訊圖表：萬有引力定律"></div><div class="cap">點一下放大全圖</div></div>
+  </div>
+  <div class="grid-b">
+    <div class="card viz"><h3><span class="n">2</span>互動視覺化：萬有引力計算台</h3>
+      <div class="seg" id="v2mode"><button class="on" data-md="pair">兩物體之間的引力</button><button data-md="em">地月之間的太空船</button></div>
+      <svg id="v2" viewBox="0 0 520 320"></svg>
+      <div id="v2pairCtl">
+        <div class="ctrl">
+          <label>M = <b id="v2Mv"></b> kg <input type="range" id="v2M" min="-1" max="25" step="0.01" value="1.699"></label>
+          <label>m = <b id="v2mv"></b> kg <input type="range" id="v2m" min="-1" max="25" step="0.01" value="1.699"></label>
+          <label>距離 r = <b id="v2rv"></b> m <input type="range" id="v2r" min="-1" max="9" step="0.01" value="0"></label>
+        </div>
+        <div class="seg" id="v2pre" style="margin-top:10px"><button data-pv="50,50,1">例題 6-2-1 兩位同學</button><button data-pv="6e24,7.4e22,3.84e8">例題 6-2-2 地球與月球</button><button data-pv="6e24,0.2,6.4e6">地球與蘋果</button><button data-pv="1,1,0.1">卡文迪什：兩顆 1 kg 球</button></div>
+        <div class="seg" id="v2ratio"><button class="on" data-rt="mark">📌 記下目前的 F₀</button><button data-rt="r3">例題 6-2-3(1)：距離 ×3</button><button data-rt="m2r2">(2)：質量各 ×2、距離 ×2</button><button data-rt="m3r2">(3)：一個質量 ×3、距離 ×2</button></div>
+      </div>
+      <div id="v2emCtl" hidden>
+        <div class="ctrl"><label>太空船距地心 x = <b id="v2xv"></b> d <input type="range" id="v2x" min="0.05" max="0.98" step="0.001" value="0.5"></label></div>
+        <div class="seg" id="v2emPre" style="margin-top:10px"><button data-pv="0.5">正中間</button><button data-pv="0.8">0.8 d</button><button data-pv="0.9">例題 6-2-4：0.9 d</button><button data-pv="0.95">0.95 d</button></div>
+        <p class="hint">也可以直接拖曳太空船。地球質量約為月球的 81 倍，地月距離 d = 3.84 × 10⁸ m。</p>
+      </div>
+      <div class="readout" id="v2out"></div>
+    </div>
+    <div class="card"><h3><span class="n">3</span>隨堂評量</h3><div class="quiz" data-quiz="s2"></div></div>
+  </div>
+</section>
+
+<!-- ================= 6-3 ================= -->
+<section class="unit" id="s3">
+  <div class="unit-head"><span class="tag">6-3</span><div>
+    <h2>重力與重力加速度</h2>
+    <ul><li>重量就是萬有引力：mg = GMm/R² ⇒ g = GM/R²，與落體質量無關；常用代換 GM = gR²</li><li>離地高 h 處 g′ = g·R²/(R + h)²；高度等於地球半徑時剩 1/4；其他星球 g星/g地 = (M星/M地) × (R地/R星)²</li></ul>
+  </div></div>
+  <div class="grid-a">
+    <div class="card"><h3><span class="n">1</span>NotebookLM 簡報</h3><div class="carousel" data-slides="13,14,15,16"></div></div>
+    <div class="card"><h3><span class="n">4</span>資訊圖表重點</h3><div class="info-crop" data-crop="s3" role="img" aria-label="資訊圖表：重力加速度"></div><div class="cap">點一下放大全圖</div></div>
+  </div>
+  <div class="grid-b">
+    <div class="card viz"><h3><span class="n">2</span>互動視覺化：重力加速度探測器</h3>
+      <div class="seg" id="v3mode"><button class="on" data-md="h">往高處走</button><button data-md="p">到其他星球</button></div>
+      <svg id="v3" viewBox="0 0 520 320"></svg>
+      <div id="v3hCtl">
+        <div class="ctrl"><label>離地高度 h = <b id="v3hv"></b> <input type="range" id="v3h" min="-1" max="5.6" step="0.01" value="2.6"></label></div>
+        <div class="seg" id="v3hPre" style="margin-top:10px"><button data-pv="0.5">101 大樓頂</button><button data-pv="400">例題 6-3-3 太空站 400 km</button><button data-pv="3200">h = 0.5R</button><button data-pv="6400">例題 6-3-2 h = R</button><button data-pv="35840">同步衛星高度</button><button data-pv="377600">月球軌道</button></div>
+      </div>
+      <div id="v3pCtl" hidden>
+        <div class="ctrl">
+          <label>質量 = 地球的 <b id="v3Mv"></b> 倍 <input type="range" id="v3M" min="-2.2" max="2.6" step="0.001" value="0"></label>
+          <label>半徑 = 地球的 <b id="v3Rv"></b> 倍 <input type="range" id="v3R" min="0.1" max="12" step="0.01" value="1"></label>
+        </div>
+        <div class="seg" id="v3pPre" style="margin-top:10px"><button data-pv="1,1">地球</button><button data-pv="0.012346,0.27">月球</button><button data-pv="0.107,0.53">火星</button><button data-pv="318,11.2">木星</button><button data-pv="2,2">例題 6-3-4（2M、2R）</button><button data-pv="0.1,0.5">0.1M、0.5R</button></div>
+      </div>
+      <div class="readout" id="v3out"></div>
+    </div>
+    <div class="card"><h3><span class="n">3</span>隨堂評量</h3><div class="quiz" data-quiz="s3"></div></div>
+  </div>
+</section>
+
+<!-- ================= 6-4 ================= -->
+<section class="unit" id="s4">
+  <div class="unit-head"><span class="tag">6-4</span><div>
+    <h2>人造衛星與天體運動</h2>
+    <ul><li>萬有引力提供向心力：v = √(GM/r)、T = 2π√(r³/GM)，與衛星質量無關；軌道越高越慢、週期越長</li><li>近地衛星 v = √(gR) = 8 km/s、約 84 分鐘；同步衛星 T = 24 h、赤道上空、r ≈ 6.6R；失重是正向力為零，不是沒有重力</li></ul>
+  </div></div>
+  <div class="grid-a">
+    <div class="card"><h3><span class="n">1</span>NotebookLM 簡報</h3><div class="carousel" data-slides="17,18,19,20,21"></div></div>
+    <div class="card"><h3><span class="n">4</span>資訊圖表重點</h3><div class="info-crop" data-crop="s4" role="img" aria-label="資訊圖表：人造衛星與天體運動"></div><div class="cap">點一下放大全圖</div></div>
+  </div>
+  <div class="grid-b">
+    <div class="card viz"><h3><span class="n">2</span>互動視覺化：衛星發射中心</h3>
+      <div class="seg" id="v4mode"><button class="on" data-md="cannon">牛頓的砲彈</button><button data-md="orbit">圓軌道計算機</button></div>
+      <svg id="v4" viewBox="0 0 520 320"></svg>
+      <div id="v4cCtl">
+        <div class="ctrl"><label>水平發射速率 v = <b id="v4vv"></b> km/s <input type="range" id="v4v" min="3" max="12" step="0.05" value="7"></label><button class="btn pri" id="v4fire">🚀 發射</button></div>
+        <div class="seg" id="v4cPre" style="margin-top:10px"><button data-pv="5">5 km/s</button><button data-pv="7">7 km/s</button><button data-pv="7.92">7.9 km/s 圓軌道</button><button data-pv="9.5">9.5 km/s 橢圓</button><button data-pv="11.2">11.2 km/s 脫離</button></div>
+        <p class="hint">發射點在離地約 130 km（0.02R）的「高山」上，圖中的山是誇大的示意。不計空氣阻力。</p>
+      </div>
+      <div id="v4oCtl" hidden>
+        <div class="ctrl"><label>軌道半徑 r = <b id="v4rv"></b> R <input type="range" id="v4r" min="1" max="7.2" step="0.01" value="2"></label>
+          <label>衛星質量 m = <b id="v4mv"></b> kg <input type="range" id="v4m" min="100" max="5000" step="100" value="1000"></label></div>
+        <div class="seg" id="v4oPre" style="margin-top:10px"><button data-pv="1">例題 6-4-1 近地衛星</button><button data-pv="1.0625">國際太空站</button><button data-pv="2">例題 6-4-2 r = 2R</button><button data-pv="4">r = 4R（半徑 ×4）</button><button data-pv="4.16">GPS 衛星</button><button data-pv="6.66">例題 6-4-3 同步衛星</button></div>
+        <div class="ctrl"><span class="seg" id="v4sp" style="margin:0"><button class="on" data-sp="1">動畫 ×1</button><button data-sp="5">×5</button></span><label class="chk"><input type="checkbox" id="v4ref" checked> 保留近地衛星（r = R）對照</label></div>
+      </div>
+      <div class="readout" id="v4out"></div>
+    </div>
+    <div class="card"><h3><span class="n">3</span>隨堂評量</h3><div class="quiz" data-quiz="s4"></div></div>
+  </div>
+</section>
+
+<!-- ================= Review ================= -->
+<section class="unit" id="review">
+  <div class="unit-head"><span class="tag">★</span><div>
+    <h2>總複習</h2>
+    <ul><li>本章重點總整理、形成性評量 10 題（附答案）、完整資訊圖表與教學影片</li></ul>
+  </div></div>
+  <div class="review-grid">
+    <div>
+      <div class="card"><h3><span class="n">1</span>NotebookLM 簡報：總整理與形成性評量</h3><div class="carousel" data-slides="1,2,22,23,24,25"></div></div>
+      <div class="card" style="margin-top:18px"><h3><span class="n">▶</span>NotebookLM 教學影片</h3>
+        <!--VIDEO-->
+        <div class="yt-player" id="mainVideo"><iframe src="https://www.youtube.com/embed/Ip9rpYhvQOQ?rel=0&amp;playsinline=1" title="選修物理 I 第六章 萬有引力定律 教學影片" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+        <div class="yt-bar"><span class="hint" style="margin:0">若無法播放，請改在 YouTube 觀看</span><a href="https://www.youtube.com/watch?v=Ip9rpYhvQOQ" target="_blank" rel="noopener">在 YouTube 開啟 ↗</a></div>
+        <!--/VIDEO-->
+      </div>
+    </div>
+    <div class="card"><h3><span class="n">4</span>完整資訊圖表</h3><img class="full-info" src="assets/infographic.jpg" alt="萬有引力定律章節完整資訊圖表"><div class="cap">點一下放大</div></div>
+  </div>
+</section>
+</main>
+
+<!-- ================= Tools ================= -->
+<aside class="tools" id="tools">
+  <div class="tools-head" id="toolsHead"><span class="lbl">🧰 教學工具</span><button id="toolsMin" title="收合成工具列">«</button></div>
+  <div class="tools-body">
+    <div class="tool-tabs">
+      <button class="on" data-t="lot" title="抽籤"><i>🎲</i><span>抽籤</span></button><button data-t="timer" title="計時器"><i>⏱</i><span>計時</span></button><button data-t="pen" title="畫筆"><i>✏️</i><span>畫筆</span></button>
+    </div>
+
+    <div class="tool-pane on" data-p="lot">
+      <div class="trow">座號 <input type="number" id="lotFrom" value="1" min="1"> 到 <input type="number" id="lotTo" value="30" min="1"></div>
+      <label class="chk"><input type="checkbox" id="lotNoRep" checked> 抽過的不重複</label>
+      <div class="lot-num" id="lotNum">?</div>
+      <button class="tbig" id="lotGo">🎲 開始抽籤</button>
+      <div class="lot-info" id="lotInfo">已抽：</div>
+      <div class="lot-hist" id="lotHist"></div>
+      <div class="trow"><button class="tbtn" id="lotReset">清除紀錄</button><label class="chk" style="flex:1"><input type="checkbox" id="lotBig" checked> 放大顯示</label></div>
+    </div>
+
+    <div class="tool-pane" data-p="timer">
+      <div class="timer-disp" id="tDisp">03:00</div>
+      <div class="trow">
+        <button class="tbtn" data-s="30">30秒</button><button class="tbtn" data-s="60">1分</button><button class="tbtn" data-s="180">3分</button><button class="tbtn" data-s="300">5分</button><button class="tbtn" data-s="600">10分</button>
+      </div>
+      <div class="trow">
+        <button class="tbtn" data-d="-60">−1分</button><button class="tbtn" data-d="-10">−10秒</button><button class="tbtn" data-d="10">+10秒</button><button class="tbtn" data-d="60">+1分</button>
+      </div>
+      <button class="tbig" id="tStart">▶ 開始</button>
+      <div class="trow"><button class="tbtn" id="tReset">↺ 重設</button><button class="tbtn" id="tBig">⛶ 放大</button><label class="chk"><input type="checkbox" id="tSound" checked> 鈴聲</label></div>
+    </div>
+
+    <div class="tool-pane" data-p="pen">
+      <button class="tbig" id="penToggle">✏️ 開始畫筆</button>
+      <div class="swatches" id="penColors"></div>
+      <div class="trow">粗細 <input type="range" id="penSize" min="2" max="24" value="5" style="flex:1;accent-color:var(--cyan)"></div>
+      <div class="trow" id="penModes"><button class="tbtn on" data-m="pen">畫筆</button><button class="tbtn" data-m="hl">螢光筆</button><button class="tbtn" data-m="er">橡皮擦</button></div>
+      <div class="trow"><button class="tbtn" id="penUndo">↶ 復原</button><button class="tbtn" id="penClear">🗑 全部清除</button></div>
+      <p class="hint">畫的內容會跟著頁面捲動。按 Esc 結束畫筆。</p>
+    </div>
+  </div>
+</aside>
+
+<canvas id="ink"></canvas>
+<div class="overlay" id="lightbox"><img alt="放大圖"></div>
+<div class="overlay" id="bigShow"><div><div class="bignum" id="bigNum"></div><div class="bigsub" id="bigSub">點任意處關閉</div></div></div>
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(g,x,y,s,cls='lbl',anchor='middle'){const t=el('text',{x,y,class:cls,'text-anchor':anchor,'dominant-baseline':'middle'},g);t.textContent=s;return t;}
+const D=Math.PI/180;
+function norm(d){while(d<=-Math.PI)d+=2*Math.PI;while(d>Math.PI)d-=2*Math.PI;return d;}
+function arcD(P,Q,R,r,sector){const a1=Math.atan2(Q.y-P.y,Q.x-P.x);const d=norm(Math.atan2(R.y-P.y,R.x-P.x)-a1);const a2=a1+d;
+  const x1=P.x+r*Math.cos(a1),y1=P.y+r*Math.sin(a1),x2=P.x+r*Math.cos(a2),y2=P.y+r*Math.sin(a2);
+  const s=`A${r},${r} 0 0 ${d>0?1:0} ${x2.toFixed(1)},${y2.toFixed(1)}`;
+  return sector?`M${P.x},${P.y} L${x1.toFixed(1)},${y1.toFixed(1)} ${s} Z`:`M${x1.toFixed(1)},${y1.toFixed(1)} ${s}`;}
+function midDir(P,Q,R){const a1=Math.atan2(Q.y-P.y,Q.x-P.x);return a1+norm(Math.atan2(R.y-P.y,R.x-P.x)-a1)/2;}
+function ang(P,Q,R){return Math.abs(norm(Math.atan2(Q.y-P.y,Q.x-P.x)-Math.atan2(R.y-P.y,R.x-P.x)))/D;}
+function dist(P,Q){return Math.hypot(P.x-Q.x,P.y-Q.y);}
+function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
+function drag(svg,h,onMove){h.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();h.setPointerCapture(e.pointerId);
+  const mv=ev=>onMove(svgPt(svg,ev));const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);};
+  h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);});}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const f0=v=>Math.round(v), f1=v=>(Math.round(v*10)/10).toString();
+
+/* ================= Carousel ================= */
+function buildCarousel(root){
+  const ids=root.dataset.slides.split(',').map(Number);
+  root.innerHTML=`<div class="car-stage">${ids.map((n,i)=>`<img src="assets/slides/slide${String(n).padStart(2,'0')}.jpg" alt="簡報第 ${n} 頁" class="${i?'':'on'}" draggable="false">`).join('')}
+    <button class="car-btn prev" aria-label="上一張">‹</button><button class="car-btn next" aria-label="下一張">›</button>
+    <button class="car-fs" title="全螢幕播放">⛶</button></div>
+    <div class="car-bar"><div class="dots">${ids.map((n,i)=>`<button class="dot ${i?'':'on'}" aria-label="第 ${i+1} 張"></button>`).join('')}</div><span class="count">1 / ${ids.length}</span></div>`;
+  let i=0;const st=$('.car-stage',root),imgs=$$('img',root),dots=$$('.dot',root),cnt=$('.count',root);
+  const go=k=>{i=(k+ids.length)%ids.length;imgs.forEach((im,j)=>im.classList.toggle('on',j===i));dots.forEach((d,j)=>d.classList.toggle('on',j===i));cnt.textContent=`${i+1} / ${ids.length}`;};
+  $('.prev',root).onclick=()=>go(i-1);$('.next',root).onclick=()=>go(i+1);
+  dots.forEach((d,j)=>d.onclick=()=>go(j));
+  root.tabIndex=0;
+  const key=e=>{if(e.key==='ArrowLeft'){go(i-1);e.preventDefault();}if(e.key==='ArrowRight'){go(i+1);e.preventDefault();}};
+  root.addEventListener('keydown',key);
+  document.addEventListener('keydown',e=>{if(document.fullscreenElement===st)key(e);});
+  $('.car-fs',root).onclick=()=>{document.fullscreenElement?document.exitFullscreen():st.requestFullscreen&&st.requestFullscreen();};
+  let sx=null;st.addEventListener('pointerdown',e=>{if(!e.target.closest('button'))sx=e.clientX;});
+  st.addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>50)go(i+(e.clientX<sx?1:-1));sx=null;});
+}
+$$('.carousel').forEach(buildCarousel);
+
+/* ================= Infographic crops ================= */
+const IW=1530,IH=2720;
+const CROPS={s1:[80,440,675,950],s2:[795,440,675,950],s3:[80,1450,675,870],s4:[795,1450,675,870]};
+const lb=$('#lightbox');
+function openLB(src){$('img',lb).src=src;lb.classList.add('on');}
+lb.onclick=()=>lb.classList.remove('on');
+$$('.info-crop').forEach(r=>{const[x,y,w,h]=CROPS[r.dataset.crop];
+  r.style.aspectRatio=`${w}/${h}`;r.style.backgroundImage='url(assets/infographic.jpg)';
+  r.style.backgroundSize=`${IW/w*100}% auto`;r.style.backgroundPosition=`${x/(IW-w)*100}% ${y/(IH-h)*100}%`;
+  r.onclick=()=>openLB('assets/infographic.jpg');});
+$('.full-info').onclick=()=>openLB('assets/infographic.jpg');
+
+function segTabs(root,cb){$$('button',root).forEach(b=>b.addEventListener('click',()=>{$$('button',root).forEach(x=>x.classList.toggle('on',x===b));cb(b);}));}
+/* ================= Quiz ================= */
+const QUIZ={
+ s1:[
+  {q:'依克卜勒第一定律，行星繞太陽的軌道形狀與太陽的位置為何？',o:['正圓，太陽在圓心','橢圓，太陽在橢圓的中心','橢圓，太陽在其中一個焦點','拋物線，太陽在焦點'],a:2,e:'第一定律（軌道定律）：軌道是橢圓，太陽位於一個焦點上，所以行星和太陽的距離會變化，有近日點與遠日點。'},
+  {q:'行星繞太陽運行時，在哪裡速率最大？',o:['近日點','遠日點','兩處一樣快','要看行星的質量'],a:0,e:'等面積定律：相等時間掃過相等面積。離太陽近時連線短，要掃過同樣面積就得走較長的弧，所以近日點最快、遠日點最慢。'},
+  {q:'某行星繞太陽的半長軸為 4 AU，它的公轉週期是幾年？',o:['4 年','16 年','2 年','8 年'],a:3,e:'繞太陽、以 AU 與年為單位時 R³ = T²：T² = 4³ = 64，T = 8 年。'},
+  {q:'某生說：「夏天比較熱，是因為地球離太陽比較近。」下列評析何者最恰當？',o:['正確，北半球夏天地球正好在近日點','錯誤，季節主要由地軸傾斜造成；北半球夏天時地球反而接近遠日點','錯誤，地球軌道是正圓，與太陽的距離固定不變','正確，距離越近陽光越強，這是季節的主因'],a:1,e:'地球軌道接近圓（遠近只差約 3%），每年 1 月初經過近日點、7 月初經過遠日點。季節的主因是地軸傾斜造成的陽光入射角與日照時間變化。'},
+  {q:'某彗星的近日距離 1 AU、遠日距離 9 AU，它的公轉週期約為？',o:['9 年','27 年','約 11 年','約 125 年'],a:2,e:'週期定律用的是半長軸：a = (1 + 9) ÷ 2 = 5 AU，T = 5^(3/2) = 5√5 ≈ 11 年。用遠日距離 9 AU 算會得到 27 年，5³ = 125 則是忘了開平方根。'},
+  {q:'某小行星的近日距離 2 AU、遠日距離 6 AU，在近日點的速率為 30 km/s。它在遠日點的速率為？',o:['90 km/s','15 km/s','30 km/s','10 km/s'],a:3,e:'近日點與遠日點的速度都垂直於連線，r近 v近 = r遠 v遠：2 × 30 = 6 × v遠，v遠 = 10 km/s。遠日點最慢，不可能比 30 km/s 快。'},
+  {q:'兩顆衛星繞同一顆行星運行，週期比為 1 : 8，軌道半徑比為？',o:['1 : 4','1 : 8','1 : 64','1 : 2√2'],a:0,e:'同一中心天體 R³ ∝ T²：(R₁/R₂)³ = (1/8)² = 1/64，R₁/R₂ = 1/4。'},
+  {q:'行星由遠日點運行到近日點的過程中，下列敘述何者正確？',o:['速率逐漸減小','與太陽的連線每天掃過的面積逐漸增加','速率逐漸增大，但連線每天掃過的面積不變','加速度的大小保持不變'],a:2,e:'越靠近太陽跑得越快，但等面積定律保證連線每天掃過的面積固定。加速度由萬有引力決定，與距離平方成反比，靠近時會變大。'},
+  {q:'月球繞地球的 R³/T² = k₁，地球繞太陽的 R³/T² = k₂（同一套單位）。下列何者正確？',o:['k₁ = k₂，因為都遵守克卜勒第三定律','k₁ < k₂，因為 k 由中心天體決定，太陽質量遠大於地球','k₁ > k₂，因為月球離中心天體比較近','k 與繞行天體自己的質量成正比'],a:1,e:'k = GM/4π²，M 是中心天體質量，與繞行天體的質量、距離無關。太陽質量約為地球的 33 萬倍，所以 k₂ 遠大於 k₁。'}],
+ s2:[
+  {q:'兩物體間的萬有引力為 F。若距離變為 2 倍，引力變為？',o:['F/2','2F','F/4','4F'],a:2,e:'F = GMm/r²，與距離平方成反比：距離 2 倍，引力變為 1/2² = 1/4。'},
+  {q:'萬有引力定律中的 G 是什麼？',o:['地表的重力加速度','萬有引力常數，宇宙通用，約 6.67 × 10⁻¹¹ N·m²/kg²','會隨高度改變的常數','地球的質量'],a:1,e:'G 是宇宙通用的常數；g 才是某處的重力加速度，會隨星球與高度改變。兩者不要混淆。'},
+  {q:'蘋果落地時，地球吸引蘋果的力與蘋果吸引地球的力相比？',o:['大小相等、方向相反','地球吸引蘋果的力較大','蘋果吸引地球的力較大','蘋果吸引地球的力為零'],a:0,e:'兩力是作用力與反作用力，大小相等、方向相反。地球質量極大，被拉動的加速度小到測不出來，所以看起來只有蘋果在動。'},
+  {q:'卡文迪什扭秤實驗（1798 年）的主要成果是？',o:['測出地球半徑','測出月球質量','測出地表的重力加速度 g','測出萬有引力常數 G，因此可以算出地球質量'],a:3,e:'扭秤測出大小鉛球間微弱的引力，求出 G；有了 G，就能由 g = GM/R² 算出地球質量 M = gR²/G，所以被稱為「秤地球」的實驗。'},
+  {q:'兩物體的質量都變為 3 倍，距離也變為 3 倍，萬有引力變為原來的幾倍？',o:['9 倍','3 倍','不變','1/3 倍'],a:2,e:'F ∝ Mm/r² = (3 × 3)/3² = 1，引力不變。'},
+  {q:'月球到地心的距離約為地球半徑的 60 倍。若引力與距離平方成反比，月球的向心加速度應約為地表 g 的幾倍？',o:['1/60','1/3600','1','60'],a:1,e:'1/60² = 1/3600，9.8 ÷ 3600 ≈ 2.72 × 10⁻³ m/s²，和用月球週期算出的向心加速度 4π²r/T² 吻合——這就是牛頓的月球檢驗。'},
+  {q:'地球質量約為月球的 81 倍，地月距離為 d。在地月連線上受兩者引力大小相等的點，距離「月球」多遠？',o:['0.1 d','0.9 d','d/81','d/9'],a:0,e:'設距地心 x：(x/(d − x))² = 81 ⇒ x/(d − x) = 9 ⇒ x = 0.9 d，所以距月球 d − 0.9 d = 0.1 d。0.9 d 是距離地球。'},
+  {q:'兩顆 1 kg 的鉛球（視為質點）中心相距 0.1 m，它們之間的萬有引力約為？',o:['6.67 × 10⁻¹¹ N','6.67 × 10⁻¹⁰ N','6.67 × 10⁻⁹ N','6.67 × 10⁻¹² N'],a:2,e:'F = 6.67 × 10⁻¹¹ × 1 × 1 ÷ 0.1² = 6.67 × 10⁻¹¹ ÷ 0.01 = 6.67 × 10⁻⁹ N。r 要平方，除以 0.01 等於乘 100。'},
+  {q:'牛頓由「向心力＋克卜勒第三定律」推出萬有引力時，哪一步用到了牛頓第三運動定律？',o:['由向心力 F = m·4π²r/T² 出發','代入 T² = r³/k，得到 F ∝ m/r²','把比例式寫成等式並加上常數 G','由「行星也以同樣大小的力吸引太陽」，推得引力也與太陽質量 M 成正比'],a:3,e:'前兩步只得到 F ∝ m/r²（m 是行星質量）。因為作用力與反作用力大小相等，這個力對太陽來說也應與太陽質量成正比，才合併成 F ∝ Mm/r²。'}],
+ s3:[
+  {q:'在 g = GM/R² 中，M 代表什麼？',o:['落下物體的質量','地球（星球）的質量','月球的質量','太陽的質量'],a:1,e:'M 是星球的質量。落下物體的質量 m 在 mg = GMm/R² 兩邊消去，所以 g 與落體質量無關。'},
+  {q:'某人在地表重 600 N。他在離地面高度等於地球半徑處，所受地球引力為？',o:['300 N','600 N','150 N','0 N'],a:2,e:'距地心由 R 變為 2R，引力變為 1/4：600 ÷ 4 = 150 N。高度等於 R 時，距離是 2R，不是 R。'},
+  {q:'國際太空站離地約 400 km，那裡的重力加速度約為？',o:['0','約 1 m/s²','約 5 m/s²','約 8.9 m/s²'],a:3,e:'g′ = 10 × (6400/6800)² ≈ 8.9 m/s²，仍有地表的約 89%。太空站高度只比地球半徑多 6%。'},
+  {q:'把一個物體從地表帶到高空，它的質量與重量如何改變？',o:['質量變小、重量不變','質量與重量都不變','質量不變、重量變小','質量與重量都變小'],a:2,e:'質量是物體本身的性質，不會改變；重量是受到的引力 mg′，高度增加時 g′ 變小，所以重量變小。'},
+  {q:'某行星的質量是地球的 2 倍、半徑也是地球的 2 倍。該行星表面的重力加速度為？（地表 g = 10 m/s²）',o:['5 m/s²','10 m/s²','20 m/s²','2.5 m/s²'],a:0,e:'g星/g地 = (M星/M地) × (R地/R星)² = 2 × (1/2)² = 1/2，g星 = 5 m/s²。質量變大但半徑也變大，而半徑是平方，影響較大。'},
+  {q:'取 g = 10 m/s²、R = 6.4 × 10⁶ m、G = 6.67 × 10⁻¹¹ N·m²/kg²，估算地球質量約為？',o:['4.1 × 10¹⁴ kg','6.1 × 10²⁴ kg','6.1 × 10²⁰ kg','9.8 × 10²⁴ kg'],a:1,e:'M = gR²/G = 10 × (6.4 × 10⁶)² ÷ (6.67 × 10⁻¹¹) ≈ 6.1 × 10²⁴ kg。4.1 × 10¹⁴ 是 gR²（也就是 GM），還沒除以 G。'},
+  {q:'某人在地球上以某初速度垂直起跳，可跳高 0.5 m。若在月球上以相同初速度起跳（月球 g 約為地球的 1/6），約可跳多高？',o:['0.08 m','0.5 m','1.2 m','約 3 m'],a:3,e:'跳高 h = v²/(2g)，與 g 成反比：g 變 1/6，高度變 6 倍，0.5 × 6 = 3 m。月球的 g ≈ (1/81) ÷ 0.27² × g ≈ 0.17 g。'},
+  {q:'假設地球密度均勻。從地表沿隧道往地心走，重力加速度如何變化？',o:['越深越小，到地心為零','越深越大，到地心最大','保持不變','先變大，到地心變成無限大'],a:0,e:'在地球內部，外層球殼對物體的引力互相抵消，只剩內部那顆較小的球有作用；密度均勻時 g 與到地心的距離 r 成正比，地心處 g = 0。地表的 g 最大。'},
+  {q:'在離地面多高處，重力加速度會變為地表的 1/9？',o:['h = 3R','h = 9R','h = 2R','h = 8R'],a:2,e:'g′/g = (R/r)² = 1/9 ⇒ r = 3R，離地高度 h = r − R = 2R（約 12800 km）。3R 是到地心的距離，不是高度。'}],
+ s4:[
+  {q:'人造衛星繞地球做等速圓周運動時，受到哪些力？',o:['萬有引力與向心力兩個力','只受地球的萬有引力，它就扮演向心力','不受任何力','推進器持續提供的推力'],a:1,e:'向心力不是另一種力，而是「指向圓心的合力」的名稱。衛星只受萬有引力，萬有引力指向地心，剛好提供做圓周運動所需的向心力。'},
+  {q:'繞地球做圓周運動的衛星，軌道半徑越大時？',o:['速率越大、週期越短','速率越大、週期越長','速率越小、週期越長','速率越小、週期越短'],a:2,e:'v = √(GM/r)，r 越大 v 越小；T = 2π√(r³/GM)，r 越大 T 越長。'},
+  {q:'取 g = 10 m/s²、R = 6.4 × 10⁶ m，近地衛星的速率為？',o:['8 km/s','11.2 km/s','3.1 km/s','340 m/s'],a:0,e:'mg = mv²/R ⇒ v = √(gR) = √(6.4 × 10⁷) = 8.0 × 10³ m/s。11.2 km/s 是脫離速率，3.1 km/s 是同步衛星速率，340 m/s 是聲速。'},
+  {q:'太空站裡的太空人會飄浮起來，主要原因是？',o:['太空中沒有重力','離地太遠，重力小到可以忽略','太空站裡有反重力裝置','太空人和太空站一起做自由落體（繞地球運轉），彼此之間沒有正向力'],a:3,e:'太空站高度的 g 仍約 8.9 m/s²。太空人和太空站都只受重力、以相同加速度一起「往地球掉」，地板不必支撐太空人，所以感覺不到重量。'},
+  {q:'甲、乙兩衛星繞地球做圓周運動，軌道半徑比 1 : 4，質量比 3 : 1。兩者所受地球引力的比為？',o:['3 : 1','12 : 1','48 : 1','3 : 16'],a:2,e:'F ∝ m/r²：F甲 : F乙 = (3/1²) : (1/4²) = 3 : 1/16 = 48 : 1。引力和衛星質量有關，但速率、週期與衛星質量無關。'},
+  {q:'軌道半徑為 2R 的衛星，速率約為？（g = 10 m/s²、R = 6.4 × 10⁶ m）',o:['4 km/s','5.7 km/s','11.3 km/s','2 km/s'],a:1,e:'v = √(gR²/r) = √(gR/2) = 8 ÷ √2 = 4√2 ≈ 5.7 km/s。半徑 2 倍，速率變為 1/√2，不是 1/2。'},
+  {q:'下列何者「不是」地球同步衛星必須滿足的條件？',o:['週期 24 小時','位於赤道正上方','轉向與地球自轉相同（由西向東）','衛星質量必須等於某個特定值'],a:3,e:'同步衛星的條件與衛星質量無關：GMm/r² = m·4π²r/T² 中 m 會消去，所以任何質量的衛星，只要在赤道上空約 6.6R 處同向運轉，都能同步。'},
+  {q:'天文學家想用某顆衛星的運動求出它所繞行的中心天體質量，至少需要測量哪些量？',o:['衛星的軌道半徑與週期','衛星的質量與速率','衛星的質量與軌道半徑','中心天體的半徑與衛星的質量'],a:0,e:'由 GMm/r² = m·4π²r/T² 得 M = 4π²r³/(GT²)，只要 r 與 T；衛星質量消去，不需要知道。'},
+  {q:'同步衛星週期 24 h，近地衛星週期約 84 min，週期比約 17。依克卜勒第三定律，同步衛星軌道半徑約為地球半徑的幾倍？',o:['17','√17 ≈ 4.1','17² ≈ 289','17^(2/3) ≈ 6.6'],a:3,e:'同繞地球 r³ ∝ T²，所以 r 比 = (T 比)^(2/3) = 17^(2/3) ≈ 6.6，與直接計算的 r ≈ 4.2 × 10⁷ m ≈ 6.6R 一致。'}]
+};
+
+function buildQuiz(root){
+  const qs=QUIZ[root.dataset.quiz];let score=0,done=0;
+  root.innerHTML=qs.map((it,k)=>`<div class="q" data-k="${k}"><p class="qt"><b>Q${k+1}</b>${it.q}</p><div class="opts">${it.o.map((o,j)=>`<button class="opt" data-j="${j}"><span>${'ABCD'[j]}</span>${o}</button>`).join('')}</div><p class="exp"></p></div>`).join('')
+    +`<div class="q-foot"><span class="score">得分 0 / ${qs.length}</span><button class="btn" data-reset>重新作答</button></div>`;
+  $$('.q',root).forEach(qd=>{const it=qs[qd.dataset.k];
+    $$('.opt',qd).forEach(b=>b.onclick=()=>{if(qd.classList.contains('answered'))return;qd.classList.add('answered');
+      const ok=+b.dataset.j===it.a;b.classList.add(ok?'right':'wrong');$$('.opt',qd)[it.a].classList.add('right');
+      const ex=$('.exp',qd);ex.textContent=(ok?'✔ 答對了！':'✘ 正解是 '+'ABCD'[it.a]+'。')+' '+it.e;ex.classList.add(ok?'ok':'no');
+      if(ok)score++;done++;$('.score',root).textContent=`得分 ${score} / ${qs.length}`+(done===qs.length&&score===qs.length?'  🎉 全對！':'');});});
+  $('[data-reset]',root).onclick=()=>buildQuiz(root);
+}
+$$('.quiz').forEach(buildQuiz);
+
+/* ================= shared physics helpers ================= */
+const G=10;
+function nf(v,d=2){if(!isFinite(v))return '—';if(Math.abs(v)<1e-9)v=0;let s=(Math.round(v*10**d)/10**d).toFixed(d);if(s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');if(s==='-0')s='0';return s.replace('-','−');}
+const sg=(v,d=2)=>(v>1e-9?'+':'')+nf(v,d);
+const par=(v,d=2)=>v<-1e-9?'('+nf(v,d)+')':nf(v,d);
+function clear(svg){while(svg.firstChild)svg.removeChild(svg.firstChild);}
+function segT(box,attr,cb){$$('button[data-'+attr+']',box).forEach(b=>b.onclick=()=>{$$('button[data-'+attr+']',box).forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset[attr],b);});}
+function niceStep(range,n=5){const raw=range/n;const p=10**Math.floor(Math.log10(raw));for(const m of [1,2,2.5,5,10])if(m*p>=raw-1e-12)return m*p;return 10*p;}
+/* plot frame with negative ranges: returns {X,Y} */
+function pframe(g,o){
+  const X=v=>o.x0+(v-o.xmin)/(o.xmax-o.xmin)*o.w, Y=v=>o.y0+o.h-(v-o.ymin)/(o.ymax-o.ymin)*o.h;
+  const xt=o.xt||niceStep(o.xmax-o.xmin,6), yt=o.yt||niceStep(o.ymax-o.ymin,4);
+  for(let v=Math.ceil(o.xmin/xt-1e-9)*xt;v<=o.xmax+1e-9;v+=xt){el('line',{x1:X(v),y1:o.y0,x2:X(v),y2:o.y0+o.h,stroke:'rgba(120,190,255,.12)'},g);txt(g,X(v),o.y0+o.h+12,nf(v),'lbl sm');}
+  for(let v=Math.ceil(o.ymin/yt-1e-9)*yt;v<=o.ymax+1e-9;v+=yt){el('line',{x1:o.x0,y1:Y(v),x2:o.x0+o.w,y2:Y(v),stroke:'rgba(120,190,255,.12)'},g);txt(g,o.x0-6,Y(v),nf(v),'lbl sm','end');}
+  const y0=(o.ymin<=0&&o.ymax>=0)?Y(0):o.y0+o.h;
+  el('line',{x1:o.x0,y1:y0,x2:o.x0+o.w,y2:y0,stroke:'#9fb6d9','stroke-width':1.5},g);
+  el('line',{x1:o.x0,y1:o.y0,x2:o.x0,y2:o.y0+o.h,stroke:'#9fb6d9','stroke-width':1.5},g);
+  if(o.xl)txt(g,o.x0+o.w,y0-12,o.xl,'lbl sm','end');
+  if(o.yl)txt(g,o.x0+4,o.y0-10,o.yl,'lbl sm','start');
+  return {X,Y};
+}
+function arrowH(g,x1,x2,y,col,w=4){
+  if(Math.abs(x2-x1)<2){el('circle',{cx:x1,cy:y,r:5,fill:col},g);return;}
+  const d=x2>x1?1:-1;el('line',{x1,y1:y,x2:x2-d*10,y2:y,stroke:col,'stroke-width':w,'stroke-linecap':'round'},g);
+  el('path',{d:`M${x2},${y} L${x2-d*14},${y-8} L${x2-d*14},${y+8} Z`,fill:col},g);
+}
+function poly(pts){return pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');}
+
+/* ================= chapter 3 helpers ================= */
+function arrow(g,x1,y1,x2,y2,col,w=3.5,dash){
+  const L=Math.hypot(x2-x1,y2-y1);
+  if(L<3){el('circle',{cx:x1,cy:y1,r:4,fill:col},g);return;}
+  const ux=(x2-x1)/L,uy=(y2-y1)/L,hs=Math.min(13,L*.45);
+  const a={x1,y1,x2:x2-ux*hs*.8,y2:y2-uy*hs*.8,stroke:col,'stroke-width':w,'stroke-linecap':'round'};
+  if(dash)a['stroke-dasharray']=dash;
+  el('line',a,g);
+  el('path',{d:`M${x2},${y2} L${x2-ux*hs-uy*hs*.5},${y2-uy*hs+ux*hs*.5} L${x2-ux*hs+uy*hs*.5},${y2-uy*hs-ux*hs*.5} Z`,fill:col},g);
+}
+/* textbook trig: sin 37 = 0.6, cos 37 = 0.8 */
+function sc(deg){if(deg===37)return[0.8,0.6];if(deg===53)return[0.6,0.8];if(deg===0)return[1,0];if(deg===90)return[0,1];if(deg===30)return[Math.sqrt(3)/2,0.5];if(deg===60)return[0.5,Math.sqrt(3)/2];return[Math.cos(deg*D),Math.sin(deg*D)];}
+function dirText(x,y){const m=Math.hypot(x,y);if(m<1e-9)return '（零向量）';
+  const ew=x>0?'東':'西',ns=y>0?'北':'南';
+  if(Math.abs(y)<1e-9)return '向'+ew;if(Math.abs(x)<1e-9)return '向'+ns;
+  const a=Math.atan2(Math.abs(y),Math.abs(x))/D;return `${ew}偏${ns} ${nf(a,1)}°`;}
+function vec(x,y,d=2){return `(${nf(x,d)}, ${nf(y,d)})`;}
+function inView(node){const r=node.getBoundingClientRect();return r.bottom>-50&&r.top<innerHeight+50;}
+
+/* ================= chapter 4 helpers ================= */
+function arrowL(g,x1,y1,x2,y2,col,label,w=4,dash,lx=0,ly=0){
+  arrow(g,x1,y1,x2,y2,col,w,dash);
+  if(label){const L=Math.hypot(x2-x1,y2-y1)||1;const t=txt(g,x2+(x2-x1)/L*16+lx,y2+(y2-y1)/L*16+ly,label,'lbl sm');t.setAttribute('fill',col);return t;}
+}
+const CY='#36e0ff',YE='#ffd84d',PK='#ff7aa8',OR='#ff9f43',GR='#3ee08f',RD='#ff5a5a',MU='#9fb6d9';
+function boxR(g,x,y,w,h,label,fill='#c98a43'){el('rect',{x,y,width:w,height:h,rx:5,fill,stroke:'#7a4f20','stroke-width':2},g);if(label)txt(g,x+w/2,y+h/2,label,'lbl sm');}
+function ground(g,x1,x2,y){el('line',{x1,y1:y,x2,y2:y,stroke:MU,'stroke-width':2.5},g);for(let x=x1;x<x2;x+=14)el('line',{x1:x,y1:y,x2:x-8,y2:y+8,stroke:'rgba(159,182,217,.45)','stroke-width':1.5},g);}
+function setRange(id,v){const r=$('#'+id);r.value=v;}
+
+/* ================= chapter 5 helpers ================= */
+const TAU=2*Math.PI, CY_='#36e0ff';
+function piText(v,d=2){ /* v in units of π, e.g. 0.6667 -> "2π/3" when nice */
+  const fr=[[0,'0'],[1/6,'π/6'],[1/4,'π/4'],[1/3,'π/3'],[1/2,'π/2'],[2/3,'2π/3'],[3/4,'3π/4'],[5/6,'5π/6'],[1,'π'],[7/6,'7π/6'],[5/4,'5π/4'],[4/3,'4π/3'],[3/2,'3π/2'],[5/3,'5π/3'],[7/4,'7π/4'],[11/6,'11π/6'],[2,'2π']];
+  for(const [x,s] of fr)if(Math.abs(v-x)<1e-6)return s;
+  return nf(v,d)+'π';
+}
+function spring(g,x1,y1,x2,y2,coils=12,amp=10,col='#cfe3ff'){
+  const L=Math.hypot(x2-x1,y2-y1)||1,ux=(x2-x1)/L,uy=(y2-y1)/L,nx=-uy,ny=ux;
+  const lead=Math.min(12,L*.12);const pts=[[x1,y1],[x1+ux*lead,y1+uy*lead]];
+  const body=L-2*lead;
+  for(let i=1;i<=coils*2;i++){const s=lead+body*(i-.5)/(coils*2);const o=(i%2?1:-1)*amp;pts.push([x1+ux*s+nx*o,y1+uy*s+ny*o]);}
+  pts.push([x2-ux*lead,y2-uy*lead],[x2,y2]);
+  el('path',{d:poly(pts),fill:'none',stroke:col,'stroke-width':2.5,'stroke-linejoin':'round'},g);
+}
+function hline(g,x1,x2,y,col,label,dash='5 5',side='end'){
+  el('line',{x1,y1:y,x2,y2:y,stroke:col,'stroke-width':1.5,'stroke-dasharray':dash},g);
+  if(label){const t=txt(g,side==='end'?x2+4:x1-4,y,label,'lbl sm',side==='end'?'start':'end');t.setAttribute('fill',col);}
+}
+function vline(g,x,y1,y2,col,label,dash='5 5'){
+  el('line',{x1:x,y1,x2:x,y2,stroke:col,'stroke-width':1.5,'stroke-dasharray':dash},g);
+  if(label){const t=txt(g,x,y1-10,label,'lbl sm');t.setAttribute('fill',col);}
+}
+const ANIM=[];
+function playBtn(btn,on){btn.textContent=on?'⏸ 暫停':'▶ 播放';}
+
+/* ================= chapter 6 helpers ================= */
+const GC=6.67e-11, ME=6.0e24, RE=6.4e6, GM_E=10*RE*RE;
+const SUPD={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+function supN(n){return String(n).split('').map(c=>SUPD[c]||c).join('');}
+function sig(v,p=3){if(!isFinite(v))return '—';if(v===0)return '0';return String(parseFloat(v.toPrecision(p))).replace('-','−');}
+function sci(v,d=2){
+  if(!isFinite(v))return '—';if(v===0)return '0';
+  const av=Math.abs(v);if(av>=0.01&&av<1e5)return sig(v,d+1);
+  let e=Math.floor(Math.log10(av)),m=v/10**e;m=Math.round(m*10**d)/10**d;if(Math.abs(m)>=10){m/=10;e++;}
+  return `${m.toFixed(d).replace('-','−')} × 10${supN(e)}`;
+}
+function kmFmt(h){if(h<10)return nf(h,1)+' km';return Math.round(h).toLocaleString('en-US')+' km';}
+function timeFmt(s){if(s<3600)return nf(s/60,1)+' 分鐘';if(s<86400*2)return nf(s/3600,2)+' 小時';return nf(s/86400,2)+' 天';}
+function planetCircle(g,cx,cy,r,kind){
+  const id='pg'+Math.random().toString(36).slice(2,8);const defs=el('defs',{},g);
+  const rg=el('radialGradient',{id,cx:'35%',cy:'35%',r:'70%'},defs);
+  const cols=kind==='earth'?['#7fd3ff','#2a78c2','#123e72']:kind==='moon'?['#f1f1f1','#b9b9b9','#6d6d6d']:kind==='sun'?['#fff6b0','#ffc23a','#ff8a00']:['#ffd7a8','#d9915a','#7a4a26'];
+  el('stop',{offset:'0%','stop-color':cols[0]},rg);el('stop',{offset:'60%','stop-color':cols[1]},rg);el('stop',{offset:'100%','stop-color':cols[2]},rg);
+  return el('circle',{cx,cy,r,fill:`url(#${id})`},g);
+}
+
+/* ================= V1: Kepler orbit simulator ================= */
+(function(){
+  const svg=$('#v1');let a=1.52,e=0.5,t=0,play=true,showSec=true;const PER=9;
+  function kepE(M){let E=e<0.8?M:Math.PI;for(let i=0;i<40;i++){const f=E-e*Math.sin(E)-M;E-=f/(1-e*Math.cos(E));}return E;}
+  function pos(frac){const E=kepE(TAU*frac);return {x:a*(Math.cos(E)-e),y:a*Math.sqrt(1-e*e)*Math.sin(E),E};}
+  function show(){$('#v1av').textContent=nf(a,2);$('#v1ev').textContent=nf(e,3);}
+  function draw(){
+    clear(svg);const g=el('g',{},svg);
+    const b=a*Math.sqrt(1-e*e),s=Math.min(440/(2*a),220/(2*b)),cx=255,cy=150,fx=cx+a*e*s;
+    const P=p=>[fx+p.x*s,cy-p.y*s];
+    if(showSec){for(let k=0;k<12;k++){const pts=[[fx,cy]];for(let j=0;j<=12;j++)pts.push(P(pos((k+j/12)/12)));
+      el('path',{d:poly(pts)+' Z',fill:k%2?'rgba(54,224,255,.22)':'rgba(255,216,77,.22)',stroke:'rgba(255,255,255,.15)','stroke-width':1},g);}}
+    el('line',{x1:cx-a*s-8,y1:cy,x2:cx+a*s+8,y2:cy,stroke:'rgba(159,182,217,.35)','stroke-dasharray':'4 4'},g);
+    el('ellipse',{cx,cy,rx:a*s,ry:b*s,fill:'none',stroke:'rgba(54,224,255,.8)','stroke-width':2},g);
+    if(e>0.04){el('circle',{cx:cx-a*e*s,cy,r:3.5,fill:'none',stroke:MU,'stroke-width':1.5},g);txt(g,cx-a*e*s,cy-13,'另一焦點','lbl sm');}
+    const px=fx+a*(1-e)*s,ax=fx-a*(1+e)*s;
+    el('circle',{cx:px,cy,r:4.5,fill:YE},g);el('circle',{cx:ax,cy,r:4.5,fill:PK},g);
+    let t1=txt(g,Math.min(px,488),cy+20,'近日點','lbl sm');t1.setAttribute('fill',YE);
+    let t2=txt(g,Math.max(ax,30),cy+20,'遠日點','lbl sm');t2.setAttribute('fill',PK);
+    planetCircle(g,fx,cy,9,'sun');txt(g,fx,cy+38,'太陽（焦點）','lbl sm');
+    const p=pos(t),[qx,qy]=P(p),r=a*(1-e*Math.cos(p.E));
+    el('line',{x1:fx,y1:cy,x2:qx,y2:qy,stroke:YE,'stroke-width':2},g);
+    const v=Math.sqrt(2/r-1/a),vp=Math.sqrt(2/(a*(1-e))-1/a);
+    const dx=-a*Math.sin(p.E),dy=a*Math.sqrt(1-e*e)*Math.cos(p.E),L=Math.hypot(dx,dy)||1,len=16+42*v/vp;
+    arrowL(g,qx,qy,qx+dx/L*len,qy-dy/L*len,CY_,'v',3);
+    el('circle',{cx:qx,cy:qy,r:7,fill:'#9be7ff',stroke:'#fff','stroke-width':2},g);
+    const T=Math.pow(a,1.5);
+    txt(g,12,18,`a = ${nf(a,2)} AU　e = ${nf(e,3)}　T = ${nf(T,2)} 年`,'lbl sm','start');
+    $('#v1out').innerHTML=`此刻：距太陽 r = <b>${nf(r,3)}</b> AU　速率是近日點的 <b class="c">${nf(v/vp*100,0)}%</b>　（已走 ${nf(t*T,2)} 年）<br>
+      r近 = a(1 − e) = <b class="y">${nf(a*(1-e),3)}</b> AU　r遠 = a(1 + e) = <b class="p">${nf(a*(1+e),3)}</b> AU<br>
+      等面積定律 r近 v近 = r遠 v遠 ⇒ v近 : v遠 = r遠 : r近 = <b>${nf((1+e)/(1-e),3)} : 1</b><br>
+      週期定律 R³ = T²：a³ = ${sig(a**3,3)}，T = a^(3/2) = <b class="g">${nf(T,2)}</b> 年`;
+  }
+  ANIM.push({svg,tick(dt){if(play){t=(t+dt/PER)%1;draw();}}});
+  $('#v1a').oninput=ev=>{a=+ev.target.value;show();draw();};
+  $('#v1e').oninput=ev=>{e=+ev.target.value;show();draw();};
+  $('#v1go').onclick=()=>{play=!play;playBtn($('#v1go'),play);};
+  $('#v1sec').onchange=ev=>{showSec=ev.target.checked;draw();};
+  $$('#v1pre button').forEach(b=>b.onclick=()=>{const[aa,ee]=b.dataset.pv.split(',').map(Number);a=aa;e=ee;setRange('v1a',a);setRange('v1e',e);t=0;show();draw();});
+  show();draw();
+})();
+
+/* ================= V2: gravitation calculator ================= */
+(function(){
+  const svg=$('#v2');let mode='pair',M=50,m=50,r=1,F0=null,S0=null,xf=0.5;
+  const layer=el('g',{},svg);const hdl=el('g',{style:'cursor:grab'},svg);
+  const F=()=>GC*M*m/(r*r);
+  function setVals(MM,mm,rr){M=MM;m=mm;r=rr;setRange('v2M',Math.log10(M));setRange('v2m',Math.log10(m));setRange('v2r',Math.log10(r));}
+  function mark(){F0=F();S0={M,m,r};$$('#v2ratio button').forEach(x=>x.classList.toggle('on',x.dataset.rt==='mark'));}
+  function show(){$('#v2Mv').textContent=sci(M);$('#v2mv').textContent=sci(m);$('#v2rv').textContent=sci(r);$('#v2xv').textContent=nf(xf,3);}
+  function drawPair(){
+    const g=layer;const rad=v=>clamp(12+2.3*(Math.log10(v)+1),10,72);
+    const R1=rad(M),R2=rad(m),x1=135,x2=385,y=140,f=F();
+    planetCircle(g,x1,y,R1,M>1e20?'earth':'ball');planetCircle(g,x2,y,R2,m>1e20&&m<M?'moon':m>1e20?'earth':'ball');
+    txt(g,x1,y+R1+18,'M = '+sci(M)+' kg','lbl sm');txt(g,x2,y+R2+18,'m = '+sci(m)+' kg','lbl sm');
+    const L=Math.min(clamp(20+3*(Math.log10(f)+12),18,105),((x2-R2)-(x1+R1))/2-8);
+    arrowL(g,x1+R1+2,y,x1+R1+2+L,y,OR,'F',4,null,0,-14);
+    arrowL(g,x2-R2-2,y,x2-R2-2-L,y,OR,'F',4,null,0,-14);
+    const yl=262;el('line',{x1,y1:yl,x2,y2:yl,stroke:MU,'stroke-width':1.5},g);
+    el('line',{x1,y1:yl-6,x2:x1,y2:yl+6,stroke:MU},g);el('line',{x1:x2,y1:yl-6,x2:x2,y2:yl+6,stroke:MU},g);
+    txt(g,(x1+x2)/2,yl+16,'r = '+sci(r)+' m（球心到球心）','lbl sm');
+    txt(g,12,18,'兩個箭頭一樣長：作用力與反作用力大小相等、方向相反','lbl sm','start');
+    txt(g,12,300,'（球的大小與箭頭長度都是示意，未按比例）','lbl sm','start');
+    let rt='';if(F0)rt=`<br>和記下的 F₀ 比較：F ÷ F₀ = <b class="g">${sig(f/F0,3)}</b>`;
+    $('#v2out').innerHTML=`F = GMm/r² = 6.67 × 10⁻¹¹ × ${sci(M)} × ${sci(m)} ÷ (${sci(r)})² = <b class="o">${sci(f)}</b> N<br>
+      M 被拉的加速度 F/M = ${sci(f/M)} m/s²　m 被拉的加速度 F/m = ${sci(f/m)} m/s²${rt}`;
+  }
+  function drawEM(){
+    const g=layer,xE=46,xM=478,y=150,d=3.84e8,x=xE+xf*(xM-xE);
+    planetCircle(g,xE,y,30,'earth');planetCircle(g,xM,y,9,'moon');
+    txt(g,xE,y+48,'地球','lbl sm');txt(g,xM,y+30,'月球','lbl sm');
+    el('line',{x1:xE,y1:y,x2:xM,y2:y,stroke:'rgba(159,182,217,.3)','stroke-dasharray':'3 5'},g);
+    const xp=xE+0.9*(xM-xE);el('line',{x1:xp,y1:y-60,x2:xp,y2:y+60,stroke:'rgba(62,224,143,.5)','stroke-dasharray':'4 4'},g);
+    let tp=txt(g,xp,y+74,'0.9 d','lbl sm');tp.setAttribute('fill',GR);
+    const gE=GC*ME/((xf*d)**2),gM=GC*7.4e22/(((1-xf)*d)**2),mx=Math.max(gE,gM);
+    arrowL(g,x,y-26,x-70*gE/mx,y-26,CY_,'F地',4,null,-6,-12);
+    arrowL(g,x,y-26,Math.min(x+70*gM/mx,508),y-26,PK,'F月',4,null,6,-12);
+    const net=gM-gE;if(Math.abs(net)/mx>0.02){arrowL(g,x,y+30,x+(net>0?1:-1)*Math.min(70,70*Math.abs(net)/mx),y+30,YE,'合力',4,null,0,14);}
+    else{let tt=txt(g,x,y+34,'合力 ≈ 0','lbl sm');tt.setAttribute('fill',YE);}
+    const yd=268;el('line',{x1:xE,y1:yd,x2:xM,y2:yd,stroke:MU},g);txt(g,(xE+xM)/2,yd+16,'d = 3.84 × 10⁸ m','lbl sm');
+    while(hdl.firstChild)hdl.removeChild(hdl.firstChild);
+    el('path',{d:`M${x-12},${y+7} L${x+14},${y} L${x-12},${y-7} Z`,fill:'#e8eef8',stroke:'#fff','stroke-width':1.5},hdl);
+    el('circle',{cx:x,cy:y,r:16,fill:'rgba(255,255,255,.08)',stroke:CY_,'stroke-width':2},hdl);
+    const ratio=gE/gM;
+    $('#v2out').innerHTML=`太空船距地心 x = <b>${nf(xf,3)}</b> d = ${sci(xf*d)} m　距月球 ${nf(1-xf,3)} d<br>
+      每 1 kg 受力：F地 = <b class="c">${sci(gE,3)}</b> N　F月 = <b class="p">${sci(gM,3)}</b> N<br>
+      F地 : F月 = 81(1 − x)² : x² = <b>${sig(ratio,3)} : 1</b>　→ ${Math.abs(ratio-1)<0.02?'<b class="y">兩力相等！這就是例題 6-2-4 的 0.9 d</b>':ratio>1?'合力指向地球':'合力指向月球'}`;
+  }
+  function draw(){clear(layer);if(mode==='pair'){while(hdl.firstChild)hdl.removeChild(hdl.firstChild);drawPair();}else drawEM();}
+  drag(svg,hdl,p=>{if(mode!=='em')return;xf=clamp((p.x-46)/(478-46),0.05,0.98);setRange('v2x',xf);show();draw();});
+  segT($('#v2mode'),'md',v=>{mode=v;$('#v2pairCtl').hidden=v!=='pair';$('#v2emCtl').hidden=v!=='em';draw();});
+  $('#v2M').oninput=ev=>{M=10**+ev.target.value;show();draw();};
+  $('#v2m').oninput=ev=>{m=10**+ev.target.value;show();draw();};
+  $('#v2r').oninput=ev=>{r=10**+ev.target.value;show();draw();};
+  $('#v2x').oninput=ev=>{xf=+ev.target.value;show();draw();};
+  $$('#v2pre button').forEach(b=>b.onclick=()=>{const[a1,a2,a3]=b.dataset.pv.split(',').map(Number);setVals(a1,a2,a3);mark();show();draw();});
+  $$('#v2ratio button').forEach(b=>b.onclick=()=>{const k=b.dataset.rt;
+    if(k==='mark'){mark();}else{if(!S0)mark();
+      if(k==='r3')setVals(S0.M,S0.m,S0.r*3);if(k==='m2r2')setVals(S0.M*2,S0.m*2,S0.r*2);if(k==='m3r2')setVals(S0.M*3,S0.m,S0.r*2);
+      $$('#v2ratio button').forEach(x=>x.classList.toggle('on',x===b));}
+    show();draw();});
+  $$('#v2emPre button').forEach(b=>b.onclick=()=>{xf=+b.dataset.pv;setRange('v2x',xf);show();draw();});
+  mark();show();draw();
+})();
+
+/* ================= V3: gravity explorer ================= */
+(function(){
+  const svg=$('#v3');let mode='h',lh=Math.log10(400),Mx=1,Rx=1;
+  function show(){$('#v3hv').textContent=kmFmt(10**lh);$('#v3Mv').textContent=Mx<0.1?sig(Mx,3):nf(Mx,2);$('#v3Rv').textContent=nf(Rx,2);}
+  function person(g,x,y,col='#e8eef8'){ /* feet at (x,y) */
+    el('circle',{cx:x,cy:y-30,r:5,fill:col},g);el('line',{x1:x,y1:y-25,x2:x,y2:y-11,stroke:col,'stroke-width':2.5},g);
+    el('line',{x1:x,y1:y-11,x2:x-5,y2:y,stroke:col,'stroke-width':2.5},g);el('line',{x1:x,y1:y-11,x2:x+5,y2:y,stroke:col,'stroke-width':2.5},g);
+    el('line',{x1:x-7,y1:y-20,x2:x+7,y2:y-20,stroke:col,'stroke-width':2.5},g);}
+  function drawH(){
+    clear(svg);const g=el('g',{},svg);const h=10**lh,rr=1+h/6400,gp=10/(rr*rr);
+    /* left: earth and climber */
+    planetCircle(g,120,560,300,'earth');el('circle',{cx:120,cy:560,r:300,fill:'none',stroke:'rgba(127,211,255,.5)'},g);
+    const hy=260-18-170*(lh+1)/6.6;
+    el('line',{x1:120,y1:260,x2:120,y2:hy+10,stroke:'rgba(255,216,77,.6)','stroke-dasharray':'4 4'},g);
+    el('rect',{x:104,y:hy+10,width:32,height:7,rx:2,fill:'#9fb6d9'},g);person(g,120,hy+10);
+    arrowL(g,146,hy-12,146,hy-12+8+4*gp,PK,'mg′',3.5,null,16,0);
+    txt(g,98,hy-6,'60 kg：'+nf(60*gp,1)+' N','lbl sm','end');
+    txt(g,12,18,'高度軸為對數尺度（每一格 10 倍）','lbl sm','start');
+    /* right: g vs h graph (log x) */
+    const X=v=>255+(v+1)/6.6*245,Y=v=>272-v/10*220;
+    el('rect',{x:255,y:52,width:245,height:220,fill:'rgba(3,12,28,.35)',stroke:'rgba(120,190,255,.18)'},g);
+    for(const v of [0,2.5,5,7.5,10]){el('line',{x1:255,y1:Y(v),x2:500,y2:Y(v),stroke:'rgba(120,190,255,.1)'},g);txt(g,250,Y(v),nf(v,1),'lbl sm','end');}
+    for(const [lv,lab] of [[0,'1'],[2,'100'],[4,'10⁴'],[5.6,'4×10⁵']]){txt(g,X(lv),Y(0)+12,lab,'lbl sm');}
+    txt(g,500,Y(0)+28,'h (km)','lbl sm','end');txt(g,255,40,'g′ (m/s²)','lbl sm','start');
+    const pts=[];for(let i=0;i<=200;i++){const lv=-1+6.6*i/200,hh=10**lv,q=1+hh/6400;pts.push([X(lv),Y(10/(q*q))]);}
+    el('path',{d:poly(pts),fill:'none',stroke:CY_,'stroke-width':2.5},g);
+    for(const [hv,lab] of [[400,'太空站'],[6400,'h = R']]){const lv=Math.log10(hv),q=1+hv/6400;el('circle',{cx:X(lv),cy:Y(10/(q*q)),r:3.5,fill:MU},g);txt(g,X(lv)+(hv>1000?6:-6),Y(10/(q*q))-12,lab,'lbl sm',hv>1000?'start':'end');}
+    vline(g,X(lh),Y(gp),Y(0),'rgba(255,216,77,.6)');el('circle',{cx:X(lh),cy:Y(gp),r:7,fill:YE,stroke:'#fff','stroke-width':2},g);
+    $('#v3out').innerHTML=`離地 h = <b>${kmFmt(h)}</b>（= ${sig(h/6400,3)} R）　到地心 r = R + h = <b>${sig(rr,5)} R</b><br>
+      g′ = g × (R/(R + h))² = 10 × (1/${sig(rr,5)})² = <b class="y">${sci(gp,3)}</b> m/s²（地表的 ${sig(gp*10,3)}%）<br>
+      60 kg 的人：重量 mg′ = <b class="p">${sci(60*gp,3)}</b> N（地表 600 N）；質量仍是 60 kg`;
+  }
+  function drawP(){
+    clear(svg);const g=el('g',{},svg);const gp=10*Mx/(Rx*Rx);
+    const rE=34,rP=clamp(34*Math.sqrt(Rx),6,118);
+    planetCircle(g,90,165,rE,'earth');txt(g,90,165+rE+18,'地球（R、M）','lbl sm');
+    planetCircle(g,300,165,rP,'ball');txt(g,300,Math.min(305,165+rP+18),`星球（${nf(Rx,2)}R、${Mx<0.1?sig(Mx,3):nf(Mx,2)}M）`,'lbl sm');
+    /* jump bars */
+    const jh=0.5*10/gp,bx=430,by=280,sc=v=>Math.min(200,v*40);
+    el('line',{x1:bx-45,y1:by,x2:bx+55,y2:by,stroke:MU,'stroke-width':2},g);
+    el('rect',{x:bx-36,y:by-sc(0.5),width:26,height:sc(0.5),fill:'rgba(54,224,255,.5)'},g);txt(g,bx-23,by+12,'地球','lbl sm');
+    el('rect',{x:bx+12,y:by-sc(jh),width:26,height:sc(jh),fill:'rgba(255,216,77,.6)'},g);txt(g,bx+25,by+12,'此星球','lbl sm');
+    txt(g,bx+5,by-Math.max(sc(0.5),sc(jh))-26,'同樣起跳的高度','lbl sm');txt(g,bx+25,by-sc(jh)-10,nf(jh,2)+' m','lbl sm');
+    $('#v3out').innerHTML=`g星 = g × (M星/M地) × (R地/R星)² = 10 × ${Mx<0.1?sig(Mx,3):nf(Mx,3)} × (1/${nf(Rx,2)})² = <b class="y">${sig(gp,3)}</b> m/s²（地球的 ${sig(gp/10,3)} 倍）<br>
+      60 kg 的人在這裡重 <b class="p">${sig(60*gp,3)}</b> N；在地球跳 0.5 m 的人，這裡可跳 <b class="c">${sig(jh,3)}</b> m（h = v²/2g，與 g 成反比）`;
+  }
+  function draw(){mode==='h'?drawH():drawP();}
+  segT($('#v3mode'),'md',v=>{mode=v;$('#v3hCtl').hidden=v!=='h';$('#v3pCtl').hidden=v!=='p';draw();});
+  $('#v3h').oninput=ev=>{lh=+ev.target.value;show();draw();};
+  $('#v3M').oninput=ev=>{Mx=10**+ev.target.value;show();draw();};
+  $('#v3R').oninput=ev=>{Rx=+ev.target.value;show();draw();};
+  $$('#v3hPre button').forEach(b=>b.onclick=()=>{lh=Math.log10(+b.dataset.pv);setRange('v3h',lh);show();draw();});
+  $$('#v3pPre button').forEach(b=>b.onclick=()=>{const[mm,rr]=b.dataset.pv.split(',').map(Number);Mx=mm;Rx=rr;setRange('v3M',Math.log10(Mx));setRange('v3R',Rx);show();draw();});
+  setRange('v3h',lh);show();draw();
+})();
+
+/* ================= V4: satellites ================= */
+(function(){
+  const svg=$('#v4');let mode='cannon',v=7,path=[],res=null,prog=0,hist=[];
+  let rO=2,mS=1000,ang=0,angRef=0,rot=0,sp=1,showRef=true;
+  const R0=1.02,ECX=260,ECY=170,SC=52;
+  function simulate(vk){
+    const v0=vk/8;let x=0,y=R0,vx=v0,vy=0,th=0,pts=[[x,y]],hit=false,dt=0.004;
+    const acc=(x,y)=>{const r3=Math.pow(x*x+y*y,1.5);return [-x/r3,-y/r3];};
+    let prevA=Math.atan2(x,y);
+    for(let i=0;i<9000;i++){
+      const k1=acc(x,y);const x2=x+vx*dt/2,y2=y+vy*dt/2,vx2=vx+k1[0]*dt/2,vy2=vy+k1[1]*dt/2;const k2=acc(x2,y2);
+      const x3=x+vx2*dt/2,y3=y+vy2*dt/2,vx3=vx+k2[0]*dt/2,vy3=vy+k2[1]*dt/2;const k3=acc(x3,y3);
+      const x4=x+vx3*dt,y4=y+vy3*dt,vx4=vx+k3[0]*dt,vy4=vy+k3[1]*dt;const k4=acc(x4,y4);
+      x+=dt/6*(vx+2*vx2+2*vx3+vx4);y+=dt/6*(vy+2*vy2+2*vy3+vy4);vx+=dt/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]);vy+=dt/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]);
+      const a=Math.atan2(x,y);th+=norm(a-prevA);prevA=a;
+      if(i%3===0)pts.push([x,y]);
+      const r=Math.hypot(x,y);if(r<1){hit=true;pts.push([x,y]);break;}
+      if(th>=TAU||r>9){pts.push([x,y]);break;}
+    }
+    const E=v0*v0/2-1/R0,vc=1/Math.sqrt(R0);
+    let kind,info='';
+    if(hit){kind='hit';info=`飛行約 <b>${Math.round(th*6400).toLocaleString('en-US')} km</b>（沿地表）後落回地面`;}
+    else if(E>-0.0025){kind='esc';info='速率夠大，<b>脫離地球</b>，不再回來（脫離速率約 11.2 km/s）';}
+    else if(Math.abs(v0-vc)<0.004){kind='circ';info=`<b>圓軌道</b>：萬有引力剛好提供向心力，週期約 ${timeFmt(TAU*Math.pow(R0,1.5)*800)}`;}
+    else{const a=1/(2/R0-v0*v0);const T=TAU*Math.pow(a,1.5)*800;
+      if(v0>vc)info=`<b>橢圓軌道</b>：發射點是近地點，最遠到 ${sig(2*a-R0,3)} R（離地 ${kmFmt((2*a-R0-1)*6400)}），週期約 ${timeFmt(T)}`;
+      else info=`<b>橢圓軌道</b>（發射點是遠地點）`;kind='ell';}
+    return {pts,kind,info,vc:vc*8};
+  }
+  const P=p=>[ECX+p[0]*SC,ECY-p[1]*SC];
+  function fire(){res=simulate(v);path=res.pts;prog=0;hist.push({pts:path,v});if(hist.length>5)hist.shift();}
+  function drawEarth(g,cx,cy,r){planetCircle(g,cx,cy,r,'earth');el('circle',{cx,cy,r,fill:'none',stroke:'rgba(127,211,255,.6)'},g);}
+  function drawCannon(){
+    clear(svg);const g=el('g',{},svg);
+    drawEarth(g,ECX,ECY,SC);
+    el('path',{d:`M${ECX-16},${ECY-SC+3} L${ECX},${ECY-SC-12} L${ECX+16},${ECY-SC+3} Z`,fill:'#8a7a63',stroke:'#c9b48f'},g);
+    el('rect',{x:ECX-2,y:ECY-SC-17,width:14,height:5,rx:2,fill:'#ddd'},g);
+    hist.slice(0,-1).forEach(h=>{el('path',{d:poly(h.pts.map(P)),fill:'none',stroke:'rgba(159,182,217,.35)','stroke-width':1.5,'stroke-dasharray':'3 4'},g);});
+    if(path.length){el('path',{d:poly(path.map(P)),fill:'none',stroke:'rgba(255,216,77,.25)','stroke-width':2},g);
+      const n=Math.max(2,Math.min(path.length,Math.floor(prog)));el('path',{d:poly(path.slice(0,n).map(P)),fill:'none',stroke:YE,'stroke-width':2.5},g);
+      const q=P(path[n-1]);el('circle',{cx:q[0],cy:q[1],r:5.5,fill:'#fff',stroke:OR,'stroke-width':2.5},g);}
+    txt(g,12,18,'灰色虛線：前幾次的發射','lbl sm','start');txt(g,ECX,ECY,'地球','lbl sm');
+    $('#v4out').innerHTML=`發射速率 v = <b>${nf(v,2)}</b> km/s（在發射高度的圓軌道速率 ≈ ${nf(res?res.vc:7.92,2)} km/s，脫離速率 ≈ 11.2 km/s）<br>`+(res?'結果：'+res.info:'按「🚀 發射」看看砲彈會怎麼飛');
+  }
+  function drawOrbit(){
+    clear(svg);const g=el('g',{},svg);const cx=160,cy=160,Re=21;
+    drawEarth(g,cx,cy,Re);
+    el('line',{x1:cx,y1:cy,x2:cx+Re*Math.cos(rot),y2:cy-Re*Math.sin(rot),stroke:'#ffd84d','stroke-width':2},g);
+    el('circle',{cx:cx+Re*Math.cos(rot),cy:cy-Re*Math.sin(rot),r:3,fill:'#ffd84d'},g);
+    if(showRef&&rO>1.02){el('circle',{cx,cy,r:Re,fill:'none',stroke:'rgba(255,122,168,.5)','stroke-dasharray':'3 3'},g);
+      el('circle',{cx:cx+Re*Math.cos(angRef),cy:cy-Re*Math.sin(angRef),r:4,fill:PK},g);}
+    el('circle',{cx,cy,r:Re*rO,fill:'none',stroke:'rgba(54,224,255,.6)','stroke-width':1.8},g);
+    const sx=cx+Re*rO*Math.cos(ang),sy=cy-Re*rO*Math.sin(ang);
+    arrow(g,sx,sy,sx+(cx-sx)*Math.min(0.6,18/(Re*rO)),sy+(cy-sy)*Math.min(0.6,18/(Re*rO)),OR,3);
+    el('rect',{x:sx-6,y:sy-4,width:12,height:8,rx:2,fill:'#e8eef8'},g);el('line',{x1:sx-13,y1:sy,x2:sx+13,y2:sy,stroke:'#7fb6ff','stroke-width':3},g);
+    txt(g,12,18,'黃點：地球上的一個城市（隨自轉）　橘箭頭：萬有引力（指向地心）','lbl sm','start');
+    /* mini graphs */
+    const gx=345,gw=160;const Xr=q=>gx+(q-1)/7*gw;
+    const panel=(y0,h,title,fn,ymax,lab)=>{el('rect',{x:gx,y:y0,width:gw,height:h,fill:'rgba(3,12,28,.35)',stroke:'rgba(120,190,255,.18)'},g);
+      txt(g,gx,y0-9,title,'lbl sm','start');const pts=[];for(let i=0;i<=80;i++){const q=1+7*i/80;pts.push([Xr(q),y0+h-fn(q)/ymax*h]);}
+      el('path',{d:poly(pts),fill:'none',stroke:CY_,'stroke-width':2},g);
+      el('circle',{cx:Xr(rO),cy:y0+h-fn(rO)/ymax*h,r:5,fill:YE},g);txt(g,gx+gw,y0+h+12,lab,'lbl sm','end');};
+    panel(45,95,'速率 v (km/s)，最高 8',q=>8/Math.sqrt(q),8,'r (R) 1 → 8');
+    panel(185,95,'週期 T (h)，最高 30',q=>1600*Math.PI*Math.pow(q,1.5)/3600,30,'r (R) 1 → 8');
+    const vv=8/Math.sqrt(rO),T=1600*Math.PI*Math.pow(rO,1.5),gp=10/(rO*rO);
+    $('#v4out').innerHTML=`r = <b>${nf(rO,2)}</b> R = ${sci(rO*RE,3)} m（離地 ${kmFmt((rO-1)*6400)}）<br>
+      v = √(gR²/r) = 8 ÷ √${nf(rO,2)} = <b class="c">${nf(vv,2)}</b> km/s　T = 2π√(r³/GM) = 1600π × ${nf(rO,2)}^(3/2) s = <b class="g">${timeFmt(T)}</b><br>
+      軌道上 g′ = ${sig(gp,3)} m/s²　m = ${mS} kg 所受引力 F = mg′ = <b class="o">${sci(mS*gp,3)}</b> N（m 只改變 F，不改變 v 與 T）`+(Math.abs(T-86400)<1500?'<br><b class="y">週期 ≈ 24 小時：同步衛星！它和黃點城市一起轉（但只能在赤道上空）</b>':'');
+  }
+  function draw(){mode==='cannon'?drawCannon():drawOrbit();}
+  ANIM.push({svg,tick(dt){
+    if(mode==='cannon'){if(path.length&&prog<path.length){prog+=dt*Math.max(60,path.length/4);draw();}}
+    else{const k=2000*sp*dt;ang+=TAU*k/(1600*Math.PI*Math.pow(rO,1.5));angRef+=TAU*k/(1600*Math.PI);rot+=TAU*k/86400;draw();}}});
+  segT($('#v4mode'),'md',m=>{mode=m;$('#v4cCtl').hidden=m!=='cannon';$('#v4oCtl').hidden=m!=='orbit';draw();});
+  $('#v4v').oninput=ev=>{v=+ev.target.value;$('#v4vv').textContent=nf(v,2);};
+  $('#v4fire').onclick=()=>{fire();draw();};
+  $$('#v4cPre button').forEach(b=>b.onclick=()=>{v=+b.dataset.pv;setRange('v4v',v);$('#v4vv').textContent=nf(v,2);fire();draw();});
+  $('#v4r').oninput=ev=>{rO=+ev.target.value;$('#v4rv').textContent=nf(rO,2);draw();};
+  $('#v4m').oninput=ev=>{mS=+ev.target.value;$('#v4mv').textContent=mS;draw();};
+  $$('#v4oPre button').forEach(b=>b.onclick=()=>{rO=+b.dataset.pv;setRange('v4r',rO);$('#v4rv').textContent=nf(rO,2);ang=rot;draw();});
+  segT($('#v4sp'),'sp',s=>{sp=+s;});
+  $('#v4ref').onchange=ev=>{showRef=ev.target.checked;draw();};
+  $('#v4vv').textContent=nf(v,2);$('#v4rv').textContent=nf(rO,2);$('#v4mv').textContent=mS;
+  fire();draw();
+})();
+
+/* ================= animation loop ================= */
+(function(){let last=performance.now();
+  function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;ANIM.forEach(a=>{if(inView(a.svg))a.tick(dt);});requestAnimationFrame(loop);}
+  requestAnimationFrame(loop);})();
+/* ================= Tools panel ================= */
+(function(){
+  const tools=$('#tools'),head=$('#toolsHead');
+  /* 收合／展開：收合時只剩左側圖示列，頁面內容自動讓位（body.tools-min） */
+  const MINKEY='lesson-tools-min';
+  function setMin(m){tools.classList.toggle('min',m);document.body.classList.toggle('tools-min',m);
+    const b=$('#toolsMin');b.textContent=m?'»':'«';b.title=m?'展開教學工具':'收合成工具列';
+    try{localStorage.setItem(MINKEY,m?'1':'0');}catch(e){}}
+  let saved=null;try{saved=localStorage.getItem(MINKEY);}catch(e){}
+  setMin(saved!==null?saved==='1':innerWidth<900);
+  $$('.tool-tabs button').forEach(b=>b.onclick=()=>{$$('.tool-tabs button').forEach(x=>x.classList.toggle('on',x===b));$$('.tool-pane').forEach(p=>p.classList.toggle('on',p.dataset.p===b.dataset.t));if(tools.classList.contains('min'))setMin(false);});
+  $('#toolsMin').onclick=e=>{e.stopPropagation();setMin(!tools.classList.contains('min'));};
+
+  /* big overlay */
+  const big=$('#bigShow');let bigMode=null;
+  big.onclick=()=>{big.classList.remove('on','alarm');bigMode=null;};
+  function showBig(text,sub,mode){$('#bigNum').textContent=text;$('#bigSub').textContent=sub;big.classList.add('on');bigMode=mode;}
+
+  /* audio */
+  let ac=null;function beep(times=3){if(!$('#tSound').checked)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+    for(let i=0;i<times;i++){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=880;o.connect(g);g.connect(ac.destination);
+      const t0=ac.currentTime+i*0.45;g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.4,t0+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+0.35);o.start(t0);o.stop(t0+0.4);}}catch(e){}}
+
+  /* lottery */
+  let drawn=[],rolling=false;
+  function pool(){const a=+$('#lotFrom').value,b=+$('#lotTo').value,lo=Math.min(a,b),hi=Math.max(a,b);const arr=[];for(let i=lo;i<=hi;i++)if(!$('#lotNoRep').checked||!drawn.includes(i))arr.push(i);return arr;}
+  function hist(){$('#lotHist').innerHTML=drawn.map(n=>`<span>${n}</span>`).join('');$('#lotInfo').textContent=`已抽 ${drawn.length} 位，剩 ${pool().length} 位可抽`;}
+  $('#lotGo').onclick=()=>{if(rolling)return;const p=pool();if(!p.length){$('#lotNum').textContent='抽完';return;}
+    rolling=true;const num=$('#lotNum');const t0=performance.now();
+    const tick=()=>{num.textContent=p[Math.floor(Math.random()*p.length)];if(performance.now()-t0<1300){setTimeout(tick,60+(performance.now()-t0)/12);}
+      else{const pick=p[Math.floor(Math.random()*p.length)];num.textContent=pick;drawn.push(pick);hist();rolling=false;beep(1);
+        if($('#lotBig').checked)showBig(pick,'抽中座號 · 點任意處關閉','lot');}};
+    tick();};
+  $('#lotReset').onclick=()=>{drawn=[];$('#lotNum').textContent='?';hist();};
+  ['lotFrom','lotTo','lotNoRep'].forEach(id=>$('#'+id).onchange=hist);hist();
+
+  /* timer */
+  let total=180,remain=180000,endAt=0,running=false,iv=null;
+  const disp=$('#tDisp'),startBtn=$('#tStart');
+  const fmt=ms=>{const s=Math.ceil(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
+  function render(){disp.textContent=fmt(remain);if(bigMode==='timer')$('#bigNum').textContent=fmt(remain);}
+  function stop(){running=false;clearInterval(iv);startBtn.textContent=remain>0?'▶ 繼續':'▶ 開始';startBtn.classList.remove('stop');}
+  function set(sec){stop();total=Math.max(0,sec);remain=total*1000;disp.classList.remove('alarm');big.classList.remove('alarm');startBtn.textContent='▶ 開始';render();}
+  startBtn.onclick=()=>{if(running){remain=Math.max(0,endAt-Date.now());stop();render();return;}
+    if(remain<=0)remain=total*1000;if(remain<=0)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();}catch(e){}
+    disp.classList.remove('alarm');big.classList.remove('alarm');
+    running=true;endAt=Date.now()+remain;startBtn.textContent='⏸ 暫停';startBtn.classList.add('stop');
+    iv=setInterval(()=>{remain=Math.max(0,endAt-Date.now());render();if(remain<=0){stop();disp.classList.add('alarm');if(bigMode==='timer'){big.classList.add('alarm');$('#bigSub').textContent='時間到！點任意處關閉';}beep(4);}},200);};
+  $('#tReset').onclick=()=>set(total);
+  $$('[data-s]').forEach(b=>b.onclick=()=>set(+b.dataset.s));
+  $$('[data-d]').forEach(b=>b.onclick=()=>{const cur=running?Math.max(0,endAt-Date.now()):remain;const nv=Math.max(0,cur+(+b.dataset.d)*1000);
+    if(running){endAt=Date.now()+nv;remain=nv;}else{remain=nv;total=Math.ceil(nv/1000);}disp.classList.remove('alarm');render();});
+  $('#tBig').onclick=()=>showBig(fmt(remain),running?'計時中 · 點任意處關閉':'點任意處關閉','timer');
+
+  /* pen */
+  const cv=$('#ink'),ctx=cv.getContext('2d');let strokes=[],cur=null,active=false,color='#ff5a5a',mode='pen';
+  const COLORS=['#ff5a5a','#ffd84d','#36e0ff','#3ee08f','#ffffff','#000000'];
+  $('#penColors').innerHTML=COLORS.map((c,i)=>`<button class="sw ${i?'':'on'}" style="background:${c}" data-c="${c}" aria-label="顏色"></button>`).join('');
+  $$('#penColors .sw').forEach(b=>b.onclick=()=>{color=b.dataset.c;$$('#penColors .sw').forEach(x=>x.classList.toggle('on',x===b));if(mode==='er')setMode('pen');});
+  function setMode(m){mode=m;$$('#penModes button').forEach(x=>x.classList.toggle('on',x.dataset.m===m));}
+  $$('#penModes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+  function size(){const d=devicePixelRatio||1;cv.width=innerWidth*d;cv.height=innerHeight*d;ctx.setTransform(d,0,0,d,0,0);redraw();}
+  function redraw(){ctx.clearRect(0,0,innerWidth,innerHeight);const sx=scrollX,sy=scrollY;
+    for(const s of strokes){if(s.pts.length<1)continue;ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+      ctx.globalCompositeOperation=s.mode==='er'?'destination-out':'source-over';ctx.globalAlpha=s.mode==='hl'?0.35:1;
+      ctx.strokeStyle=s.color;ctx.lineWidth=s.mode==='hl'?s.size*3:(s.mode==='er'?s.size*4:s.size);
+      ctx.beginPath();ctx.moveTo(s.pts[0][0]-sx,s.pts[0][1]-sy);for(const p of s.pts)ctx.lineTo(p[0]-sx,p[1]-sy);if(s.pts.length===1)ctx.lineTo(s.pts[0][0]-sx+0.1,s.pts[0][1]-sy);ctx.stroke();ctx.restore();}}
+  let raf=0;const sched=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;redraw();});};
+  addEventListener('resize',size);addEventListener('scroll',()=>{if(strokes.length)sched();},{passive:true});
+  cv.addEventListener('pointerdown',e=>{if(!active)return;cv.setPointerCapture(e.pointerId);cur={mode,color,size:+$('#penSize').value,pts:[[e.clientX+scrollX,e.clientY+scrollY]]};strokes.push(cur);sched();});
+  cv.addEventListener('pointermove',e=>{if(!cur)return;cur.pts.push([e.clientX+scrollX,e.clientY+scrollY]);sched();});
+  const end=()=>{cur=null;};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  cv.addEventListener('wheel',e=>{scrollBy(0,e.deltaY);},{passive:true});
+  function setActive(on){active=on;cv.classList.toggle('active',on);document.body.classList.toggle('inking',on);
+    const b=$('#penToggle');b.textContent=on?'⏹ 結束畫筆':'✏️ 開始畫筆';b.classList.toggle('stop',on);}
+  $('#penToggle').onclick=()=>setActive(!active);
+  $('#penUndo').onclick=()=>{strokes.pop();redraw();};
+  $('#penClear').onclick=()=>{strokes=[];redraw();};
+  addEventListener('keydown',e=>{if(e.key==='Escape'){if(active)setActive(false);lb.classList.remove('on');big.classList.remove('on','alarm');bigMode=null;}
+    if((e.ctrlKey||e.metaKey)&&e.key==='z'&&active){strokes.pop();redraw();e.preventDefault();}});
+  size();
+})();
+
+/* ================= Superscript exponents =================
+   把文字裡的 a^(m/n)、2^√2、2^1.41 自動改成真正的上標（HTML 用 <sup>，SVG 用縮小上移的 tspan）。
+   互動圖形每次重畫的文字也會被 MutationObserver 自動轉換。 */
+(function(){
+  const RE=/\^(\((?:[^()]|\([^()]*\))*\)|√?[0-9A-Za-z.]+)/g;
+  const SVGNS='http://www.w3.org/2000/svg';
+  function fix(t){
+    const s=t.nodeValue,p=t.parentNode;if(!s||s.indexOf('^')<0||!p)return;
+    if(p.closest&&p.closest('script,style,textarea,title'))return;
+    const svg=p instanceof SVGElement;const frag=document.createDocumentFragment();let last=0,m;RE.lastIndex=0;
+    const plain=x=>{if(!x)return;if(svg){const ts=document.createElementNS(SVGNS,'tspan');ts.textContent=x;frag.appendChild(ts);}else frag.appendChild(document.createTextNode(x));};
+    while((m=RE.exec(s))){
+      plain(s.slice(last,m.index));
+      let e=m[1];if(e[0]==='('&&e[e.length-1]===')')e=e.slice(1,-1);
+      if(svg){const ts=document.createElementNS(SVGNS,'tspan');ts.setAttribute('baseline-shift','super');ts.setAttribute('font-size','72%');ts.textContent=e;frag.appendChild(ts);}
+      else{const su=document.createElement('sup');su.className='ex';su.textContent=e;frag.appendChild(su);}
+      last=RE.lastIndex;}
+    if(!last)return;plain(s.slice(last));p.replaceChild(frag,t);
+  }
+  function scan(root){
+    if(root.nodeType===3){fix(root);return;}
+    if(root.nodeType!==1)return;
+    const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.indexOf('^')>=0?1:3});
+    const list=[];while(w.nextNode())list.push(w.currentNode);list.forEach(fix);
+  }
+  scan(document.body);
+  new MutationObserver(ms=>ms.forEach(mu=>{if(mu.type==='characterData')fix(mu.target);else mu.addedNodes.forEach(scan);}))
+    .observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
+
+/* nav highlight */
+(function(){const links=$$('nav.top a');const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id));});},{rootMargin:'-40% 0px -55% 0px'});
+  $$('.unit').forEach(s=>io.observe(s));})();
+/* ================= Vector arrows (U+20D7 is missing in the web font) ================= */
+(function(){
+  const RE=/(\S)\u20D7/g;
+  function fix(root){
+    const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);const list=[];
+    while(w.nextNode()){const n=w.currentNode;if(n.nodeValue.indexOf('\u20D7')>=0)list.push(n);}
+    list.forEach(n=>{
+      if(n.parentNode.closest&&n.parentNode.closest('svg')){n.nodeValue=n.nodeValue.replace(/\u20D7/g,'');return;}
+      const span=document.createElement('span');
+      span.innerHTML=n.nodeValue.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(RE,(m,ch)=>'<span class="vec">'+ch+'</span>');
+      n.replaceWith(...span.childNodes);
+    });
+  }
+  fix(document.body);
+  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(nd=>{if(nd.nodeType===1)fix(nd);else if(nd.nodeType===3&&nd.parentNode)fix(nd.parentNode);}))).observe(document.body,{childList:true,subtree:true,characterData:false});
+})();
+</script>
+</body>
+</html>
