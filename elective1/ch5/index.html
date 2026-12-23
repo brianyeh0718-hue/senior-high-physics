@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>選修物理 I 第五章 週期運動</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06142b; --panel:#0b2147; --panel2:#0f2c5c; --line:rgba(120,190,255,.18);
+  --ink:#e8f1ff; --mute:#9fb6d9; --cyan:#36e0ff; --yellow:#ffd84d; --pink:#ff7aa8;
+  --orange:#ff9f43; --green:#3ee08f; --red:#ff5a5a; --radius:16px;
+  --tools-w:250px; --rail-w:60px; --side:var(--tools-w);
+}
+body.tools-min{--side:var(--rail-w)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink); background-color:var(--bg);
+  background-image:
+    linear-gradient(rgba(80,150,255,.07) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(80,150,255,.07) 1px,transparent 1px);
+  background-size:32px 32px;
+  font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif; line-height:1.6;
+  padding-left:var(--side); transition:padding-left .2s;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+input{font:inherit}
+
+/* ---------- Hero & nav ---------- */
+.hero{position:relative;min-height:340px;display:flex;align-items:flex-end;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero::before{content:"";position:absolute;inset:0;background:url(assets/slides/slide01.jpg) right 50%/max(180%,1100px) auto no-repeat;opacity:.45;-webkit-mask-image:linear-gradient(180deg,#000 45%,transparent 75%);mask-image:linear-gradient(180deg,#000 45%,transparent 75%)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,20,43,.1),rgba(6,20,43,.95))}
+.hero-in{position:relative;z-index:1;padding:40px 24px 28px;max-width:1200px;width:100%;margin:0 auto}
+.kicker{color:var(--cyan);font-weight:700;letter-spacing:.12em;font-size:14px}
+.hero h1{margin:6px 0 4px;font-size:clamp(32px,5vw,56px);font-weight:900;letter-spacing:.04em;text-shadow:0 0 24px rgba(54,224,255,.35)}
+.hero p{margin:0;color:var(--mute);font-size:17px}
+nav.top{position:sticky;top:0;z-index:50;background:rgba(6,20,43,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.top .in{max-width:1200px;margin:0 auto;padding:10px 24px;display:flex;gap:8px;flex-wrap:wrap}
+nav.top a{color:var(--ink);text-decoration:none;padding:6px 14px;border-radius:999px;border:1px solid var(--line);font-size:15px;background:var(--panel)}
+nav.top a:hover,nav.top a.on{border-color:var(--cyan);color:var(--cyan)}
+nav.top a b{color:var(--yellow);margin-right:6px}
+@media(max-width:700px){nav.top .in{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:8px 16px}nav.top .in::-webkit-scrollbar{display:none}nav.top a{white-space:nowrap}main{padding:8px 16px 80px}}
+
+main{max-width:1200px;margin:0 auto;padding:8px 24px 80px}
+
+/* ---------- Units ---------- */
+.unit{scroll-margin-top:64px;padding:36px 0 12px;border-bottom:1px dashed var(--line)}
+.unit-head{display:flex;gap:16px;align-items:flex-start;margin-bottom:18px}
+.tag{flex:none;font-weight:900;font-size:22px;color:#06142b;background:var(--yellow);border-radius:12px;padding:6px 12px;box-shadow:0 0 18px rgba(255,216,77,.35)}
+.unit-head h2{margin:0;font-size:clamp(24px,3vw,32px);line-height:1.25}
+.unit-head ul{margin:6px 0 0;padding-left:20px;color:var(--mute)}
+.unit-head li{margin:2px 0}
+.grid-a{display:grid;grid-template-columns:3fr 1fr;gap:18px;align-items:start}
+.grid-b{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;margin-top:18px;align-items:start}
+@media(max-width:900px){.grid-a,.grid-b{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.card h3{margin:0 0 10px;font-size:16px;color:var(--cyan);display:flex;align-items:center;gap:8px;letter-spacing:.05em}
+.card h3 .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--cyan);color:#06142b;font-size:13px;font-weight:900}
+
+/* ---------- Carousel ---------- */
+.carousel{outline:none}
+.car-stage{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;touch-action:pan-y}
+.car-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .45s;user-select:none;-webkit-user-drag:none}
+.car-stage img.on{opacity:1}
+.car-btn{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;border:none;border-radius:10px;background:rgba(6,20,43,.6);font-size:34px;line-height:1;opacity:.75}
+.car-btn:hover{opacity:1;background:rgba(54,224,255,.35)}
+.car-btn.prev{left:8px}.car-btn.next{right:8px}
+.car-fs{position:absolute;top:8px;right:8px;border:none;border-radius:8px;background:rgba(6,20,43,.6);padding:4px 10px;font-size:18px}
+.car-stage:fullscreen{border-radius:0}
+.car-bar{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.dots{display:flex;gap:6px}
+.dot{width:12px;height:12px;border-radius:50%;border:none;background:rgba(159,182,217,.35);padding:0}
+.dot.on{background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+.count{color:var(--mute);font-size:14px}
+
+/* ---------- Infographic crop ---------- */
+.info-crop{width:100%;border-radius:12px;background-repeat:no-repeat;cursor:zoom-in;border:1px solid var(--line);background-color:#f6f3ec;transition:transform .2s}
+.info-crop:hover{transform:scale(1.02)}
+.cap{color:var(--mute);font-size:13px;margin-top:6px;text-align:center}
+
+/* ---------- Interactive ---------- */
+.viz svg{width:100%;height:auto;display:block;background:rgba(3,12,28,.55);border-radius:12px;border:1px solid var(--line);touch-action:none}
+.viz .lbl{fill:var(--ink);font-size:15px;font-weight:700;paint-order:stroke;stroke:#06142b;stroke-width:4px}
+.viz .sm{font-size:13px;font-weight:500}
+sup.ex{font-size:.72em;line-height:0;position:relative;top:-.05em;margin-left:.04em;font-weight:inherit}
+.handle{cursor:grab;fill:#fff;stroke:var(--cyan);stroke-width:3}
+.handle:hover{fill:var(--cyan)}
+.readout{margin-top:10px;background:rgba(3,12,28,.55);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:16px}
+.readout .big{font-size:20px;font-weight:700}
+.y{color:var(--yellow)}.c{color:var(--cyan)}.p{color:var(--pink)}.o{color:var(--orange)}.g{color:var(--green)}.r{color:var(--red)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.seg button,.btn{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 14px;font-size:14px}
+.seg button.on,.btn.pri{background:var(--cyan);color:#06142b;border-color:var(--cyan);font-weight:700}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:10px;font-size:15px}
+.ctrl input[type=range]{accent-color:var(--cyan);width:150px;vertical-align:middle}
+.hint{color:var(--mute);font-size:13px;margin:6px 0 0}
+
+/* ---------- Quiz ---------- */
+.q{padding:10px 0;border-bottom:1px dashed var(--line)}
+.qt{margin:0 0 8px;font-size:16px}
+.qt b{color:var(--yellow);margin-right:4px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.opt{text-align:left;border:1px solid var(--line);background:rgba(3,12,28,.5);border-radius:10px;padding:7px 10px;font-size:15px;display:flex;gap:8px;align-items:center}
+.opt span{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border-radius:6px;background:var(--panel2);font-size:12px;font-weight:700}
+.opt:hover{border-color:var(--cyan)}
+.answered .opt{cursor:default}
+.opt.right{border-color:var(--green);background:rgba(62,224,143,.18)}
+.opt.wrong{border-color:var(--red);background:rgba(255,90,90,.18)}
+.exp{margin:6px 0 0;font-size:14px;display:none}
+.exp.ok{display:block;color:var(--green)}.exp.no{display:block;color:#ffb3b3}
+.q-foot{display:flex;justify-content:space-between;align-items:center;padding-top:10px}
+.score{font-weight:700;color:var(--yellow)}
+
+/* ---------- YouTube ---------- */
+.yt-player{aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.yt-player iframe{width:100%;height:100%;border:0;display:block}
+.yt-bar{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.yt-bar a{color:var(--cyan);font-size:14px}
+
+.yt-empty{border:1px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--mute);background:rgba(3,12,28,.4)}
+.yt-empty p{margin:0 0 6px}
+/* ---------- Review ---------- */
+.review-grid{display:grid;grid-template-columns:2fr 1fr;gap:18px;align-items:start}
+@media(max-width:900px){.review-grid{grid-template-columns:1fr}}
+.full-info{width:100%;border-radius:12px;cursor:zoom-in;display:block}
+video{width:100%;border-radius:12px;background:#000;display:block}
+
+/* ---------- Lightbox / big overlay ---------- */
+.overlay{position:fixed;inset:0;z-index:2000;background:rgba(2,8,20,.88);display:none;place-items:center;padding:20px}
+.overlay.on{display:grid}
+.overlay img{max-width:96vw;max-height:94vh;border-radius:10px}
+#bigShow .bignum{font-size:min(38vw,60vh);font-weight:900;line-height:1;color:var(--yellow);text-shadow:0 0 60px rgba(255,216,77,.5);font-variant-numeric:tabular-nums}
+#bigShow .bigsub{text-align:center;color:var(--mute);font-size:22px;margin-top:10px}
+#bigShow.alarm .bignum{color:var(--red);animation:blink .5s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+
+/* ---------- Tools panel ---------- */
+/* 左側直式工具列：固定在左邊、整個高度；頁面內容用 body 的 padding-left 讓位，所以不會被遮住。
+   收合時變成 60px 寬的圖示列（body.tools-min）。 */
+.tools{position:fixed;left:0;top:0;bottom:0;width:var(--side);z-index:1000;background:rgba(11,33,71,.98);border-right:1px solid rgba(54,224,255,.45);box-shadow:4px 0 24px rgba(0,0,0,.35);display:flex;flex-direction:column;transition:width .2s}
+.tools-head{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:12px;background:linear-gradient(180deg,#123a78,#0e2d5f);user-select:none;font-weight:700;white-space:nowrap}
+.tools-head button{border:none;background:rgba(255,255,255,.14);border-radius:8px;width:34px;height:30px;font-size:16px;flex:none}
+.tools-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px 14px 16px}
+.tool-tabs{display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:12px}
+.tool-tabs button{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 10px;font-size:15px;display:flex;align-items:center;gap:8px;text-align:left;white-space:nowrap}
+.tool-tabs i{font-style:normal;font-size:20px;line-height:1}
+.tool-tabs button.on{background:var(--cyan);color:#06142b;font-weight:700;border-color:var(--cyan)}
+.tools.min .tools-head{justify-content:center;padding:12px 0}
+.tools.min .tools-head .lbl,.tools.min .tool-tabs span,.tools.min .tool-pane{display:none!important}
+.tools.min .tools-body{padding:10px 8px}
+.tools.min .tool-tabs button{justify-content:center;padding:10px 0}
+.tool-pane{display:none}.tool-pane.on{display:block}
+.trow{display:flex;gap:6px;align-items:center;margin:8px 0;flex-wrap:wrap}
+.trow input[type=number]{width:70px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:#06142b;color:var(--ink)}
+.tbtn{flex:1;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:7px 4px;font-size:14px}
+.tbtn.on{border-color:var(--cyan);color:var(--cyan)}
+.tbig{width:100%;border:none;border-radius:12px;padding:10px;font-size:17px;font-weight:900;background:linear-gradient(90deg,var(--yellow),#ffb84d);color:#06142b;margin:6px 0}
+.tbig.stop{background:linear-gradient(90deg,var(--pink),var(--red));color:#fff}
+.lot-num{text-align:center;font-size:72px;font-weight:900;color:var(--yellow);line-height:1.1;font-variant-numeric:tabular-nums;min-height:80px}
+.lot-hist{display:flex;flex-wrap:wrap;gap:4px;min-height:24px;font-size:13px}
+.lot-hist span{background:var(--panel2);border-radius:6px;padding:1px 7px}
+.lot-info{font-size:13px;color:var(--mute)}
+.chk{font-size:14px;display:flex;gap:6px;align-items:center}
+.timer-disp{text-align:center;font-size:64px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--cyan);line-height:1.15}
+.timer-disp.alarm{color:var(--red);animation:blink .5s steps(2) infinite}
+.swatches{display:flex;gap:8px;margin:8px 0}
+.sw{width:30px;height:30px;border-radius:50%;border:3px solid transparent;padding:0}
+.sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--cyan)}
+#ink{position:fixed;inset:0;z-index:900;pointer-events:none}
+#ink.active{pointer-events:auto;cursor:crosshair}
+body.inking .tools{box-shadow:inset 0 0 0 3px var(--pink),4px 0 24px rgba(0,0,0,.35)}
+@media(max-width:700px){:root{--tools-w:210px;--rail-w:52px}}
+.info-strip{margin-bottom:18px}
+.stack{display:grid;gap:18px;align-content:start}
+.info-strip .info-crop{max-width:860px;margin:0 auto}
+.vec{position:relative;display:inline-block;font-style:italic}.vec::after{content:'';position:absolute;left:10%;right:0;top:-.08em;height:.32em;background:no-repeat center/100% 100% url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 8'><path d='M0 4H17M13 1L18 4L13 7' fill='none' stroke='%23e8f1ff' stroke-width='1.6'/></svg>")}
+@media(max-width:700px){.hero::before{background-size:1500px auto;background-position:60% 100%}}
+</style>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <div class="kicker">高中選修物理 I（龍騰版）· 第五章</div>
+    <h1>週期運動</h1>
+    <p>5-1 週期運動與等速圓周運動 ｜ 5-2 簡諧運動 ｜ 5-3 彈簧的簡諧運動 ｜ 5-4 單擺</p>
+  </div>
+</header>
+
+<nav class="top"><div class="in">
+  <a href="../" title="回到選修物理 I 目錄"><b>⌂</b>選修物理 I</a>
+  <a href="#s1"><b>5-1</b>週期與圓周運動</a>
+  <a href="#s2"><b>5-2</b>簡諧運動</a>
+  <a href="#s3"><b>5-3</b>彈簧振子</a>
+  <a href="#s4"><b>5-4</b>單擺</a>
+  <a href="#review"><b>★</b>總複習</a>
+</div></nav>
+
+<main>
+
+<!-- ================= 5-1 ================= -->
+<section class="unit" id="s1">
+  <div class="unit-head"><span class="tag">5-1</span><div>
+    <h2>週期運動與等速圓周運動</h2>
+    <ul><li>週期 T、頻率 f = 1/T、角速度 ω = 2π/T；等速圓周運動 v = rω、a = rω²（指向圓心）</li><li>角位置 θ = θ₀ + ωt；圓周運動在直徑上的「影子」x = r cos θ，就是簡諧運動</li></ul>
+  </div></div>
+  <div class="card info-strip"><h3><span class="n">4</span>資訊圖表重點</h3><div class="info-crop" data-crop="s1" role="img" aria-label="資訊圖表：週期運動"></div><div class="cap">點一下放大全圖</div></div>
+  <div class="grid-b">
+    <div class="card viz"><h3><span class="n">2</span>互動視覺化：圓周運動的影子</h3>
+      <svg id="v1" viewBox="0 0 520 320"></svg>
+      <div class="ctrl">
+        <label>半徑 r = <b id="v1rv"></b> m <input type="range" id="v1r" min="0.1" max="0.5" step="0.05" value="0.4"></label>
+        <label>週期 T = <b id="v1Tv"></b> s <input type="range" id="v1T" min="1" max="12" step="0.5" value="6"></label>
+      </div>
+      <div class="ctrl"><button class="btn pri" id="v1go">⏸ 暫停</button><button class="btn" id="v1reset">↺ 從 t = 0 開始</button><label class="chk"><input type="checkbox" id="v1vec" checked> 顯示速度與加速度</label></div>
+      <div class="seg" id="v1pre" style="margin-top:10px"><button data-pv="0.4,6,2">例題 5-1-4：跳到 t = 2 s</button><button data-pv="0.5,2,-1">轉快一點（T = 2 s）</button><button data-pv="0.2,12,-1">慢慢轉（T = 12 s）</button></div>
+      <div class="readout" id="v1out"></div>
+      <p class="hint">右邊的圖記錄影子位置 x 隨時間的變化：是一條 cos 曲線。影子在中央最快、在兩端瞬間停下來。</p>
+    </div>
+    <div class="stack">
+      <div class="card"><h3><span class="n">1</span>NotebookLM 簡報</h3><div class="carousel" data-slides="2,3,4"></div></div>
+      <div class="card"><h3><span class="n">3</span>隨堂評量</h3><div class="quiz" data-quiz="s1"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 5-2 ================= -->
+<section class="unit" id="s2">
+  <div class="unit-head"><span class="tag">5-2</span><div>
+    <h2>簡諧運動</h2>
+    <ul><li>恢復力 F = −kx、加速度 a = −ω²x，永遠指向平衡位置；不是等加速度運動</li><li>x = A cos(ωt + φ₀)；端點速度為零、加速度最大 Aω²；平衡位置速度最大 Aω、加速度為零；週期與振幅無關</li></ul>
+  </div></div>
+  <div class="card info-strip"><h3><span class="n">4</span>資訊圖表重點</h3><div class="info-crop" data-crop="s2" role="img" aria-label="資訊圖表：簡諧運動"></div><div class="cap">點一下放大全圖</div></div>
+  <div class="grid-b">
+    <div class="card viz"><h3><span class="n">2</span>互動視覺化：參考圓與 x–t、v–t、a–t 圖</h3>
+      <svg id="v2" viewBox="0 0 520 320"></svg>
+      <div class="ctrl">
+        <label>振幅 A = <b id="v2Av"></b> cm <input type="range" id="v2A" min="1" max="10" step="1" value="5"></label>
+        <label>角頻率 ω = <b id="v2wv"></b> rad/s <input type="range" id="v2w" min="1" max="6" step="0.5" value="4"></label>
+      </div>
+      <div class="seg" id="v2ph"><button class="on" data-ph="0">從 +A 端點出發</button><button data-ph="-90">從平衡位置向 +x 出發</button><button data-ph="180">從 −A 端點出發</button></div>
+      <div class="ctrl">
+        <button class="btn pri" id="v2go">▶ 播放</button>
+        <label>時間 t <input type="range" id="v2t" min="0" max="1" step="0.001" value="0" style="width:200px"></label>
+        <span class="seg" id="v2sp" style="margin:0"><button data-sp="1">×1</button><button class="on" data-sp="0.5">×0.5</button><button data-sp="0.2">×0.2 慢動作</button></span>
+      </div>
+      <div class="seg" id="v2pre" style="margin-top:10px"><button data-pv="end">停在端點</button><button data-pv="eq">停在平衡位置</button><button data-pv="t6">經過 T/6</button><button data-pv="ex3">例題 5-2-3：x = +3 cm</button></div>
+      <div class="readout" id="v2out"></div>
+      <p class="hint">左邊參考圓上的點等速轉動，它在水平直徑上的投影（下方方塊）就做簡諧運動。注意 a–t 圖與 x–t 圖剛好上下顛倒（a = −ω²x）。</p>
+    </div>
+    <div class="stack">
+      <div class="card"><h3><span class="n">1</span>NotebookLM 簡報</h3><div class="carousel" data-slides="5,6,7,8"></div></div>
+      <div class="card"><h3><span class="n">3</span>隨堂評量</h3><div class="quiz" data-quiz="s2"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 5-3 ================= -->
+<section class="unit" id="s3">
+  <div class="unit-head"><span class="tag">5-3</span><div>
+    <h2>彈簧的簡諧運動</h2>
+    <ul><li>虎克定律 F = −kx；彈簧振子 ω = √(k/m)、T = 2π√(m/k)，與振幅無關</li><li>鉛直彈簧：平衡位置伸長 d = mg/k，週期仍是 2π√(m/k)；重力只改變平衡位置</li></ul>
+  </div></div>
+  <div class="card info-strip"><h3><span class="n">4</span>資訊圖表重點</h3><div class="info-crop" data-crop="s3" role="img" aria-label="資訊圖表：彈簧振子"></div><div class="cap">點一下放大全圖</div></div>
+  <div class="grid-b">
+    <div class="card viz"><h3><span class="n">2</span>互動視覺化：彈簧振子實驗室</h3>
+      <div class="seg" id="v3mode"><button class="on" data-md="h">水平彈簧</button><button data-md="v">鉛直彈簧</button></div>
+      <svg id="v3" viewBox="0 0 520 320"></svg>
+      <div class="ctrl">
+        <label>質量 m = <b id="v3mv"></b> kg <input type="range" id="v3m" min="0.1" max="2" step="0.1" value="0.5"></label>
+        <label>彈力常數 k = <b id="v3kv"></b> N/m <input type="range" id="v3k" min="10" max="200" step="10" value="50"></label>
+        <label>振幅 A = <b id="v3Av"></b> cm <input type="range" id="v3A" min="2" max="15" step="1" value="10"></label>
+      </div>
+      <div class="ctrl"><button class="btn pri" id="v3go">⏸ 暫停</button><button class="btn" id="v3reset">↺ 重新釋放</button>
+        <span class="seg" id="v3sp" style="margin:0"><button data-sp="1">×1</button><button class="on" data-sp="0.5">×0.5</button><button data-sp="0.2">×0.2 慢動作</button></span></div>
+      <div class="seg" id="v3pre" style="margin-top:10px"><button data-pv="h,0.5,50,10">例題 5-3-1</button><button data-pv="v,1,100,5">例題 5-3-2（鉛直）</button><button data-pv="x4">質量變 4 倍</button><button data-pv="a2">振幅變 2 倍</button></div>
+      <div class="readout" id="v3out"></div>
+      <p class="hint">青色箭頭是速度、粉紅色箭頭是加速度（恢復力方向）。試試看：改變振幅，週期會變嗎？切換成鉛直彈簧，週期會變嗎？</p>
+    </div>
+    <div class="stack">
+      <div class="card"><h3><span class="n">1</span>NotebookLM 簡報</h3><div class="carousel" data-slides="9,10,11"></div></div>
+      <div class="card"><h3><span class="n">3</span>隨堂評量</h3><div class="quiz" data-quiz="s3"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 5-4 ================= -->
+<section class="unit" id="s4">
+  <div class="unit-head"><span class="tag">5-4</span><div>
+    <h2>單擺</h2>
+    <ul><li>小角度時恢復力 mg sin θ ≈ (mg/L)x，T = 2π√(L/g)；與擺錘質量、振幅無關（等時性）</li><li>秒擺擺長約 1 m；用單擺測重力加速度 g = 4π²L/T²</li></ul>
+  </div></div>
+  <div class="card info-strip"><h3><span class="n">4</span>資訊圖表重點</h3><div class="info-crop" data-crop="s4" role="img" aria-label="資訊圖表：單擺"></div><div class="cap">點一下放大全圖</div></div>
+  <div class="grid-b">
+    <div class="card viz"><h3><span class="n">2</span>互動視覺化：單擺實驗室</h3>
+      <svg id="v4" viewBox="0 0 520 320"></svg>
+      <div class="ctrl">
+        <label>擺長 L = <b id="v4Lv"></b> m <input type="range" id="v4L" min="0.25" max="2.5" step="0.05" value="1"></label>
+        <label>擺錘質量 m = <b id="v4mv"></b> kg <input type="range" id="v4m" min="0.1" max="2" step="0.1" value="0.5"></label>
+        <label>起始擺角 θ₀ = <b id="v4av"></b>° <input type="range" id="v4a" min="2" max="60" step="1" value="8"></label>
+      </div>
+      <div class="seg" id="v4pl"><button class="on" data-pl="earth">地球 g = 10 m/s²</button><button data-pl="moon">月球 g = 10/6 m/s²</button><button data-pl="lift">加速上升電梯（a = 2 m/s²）</button></div>
+      <div class="ctrl"><button class="btn pri" id="v4go">⏸ 暫停</button><button class="btn" id="v4reset">↺ 重新釋放</button><label class="chk"><input type="checkbox" id="v4f" checked> 顯示重力分解</label>
+        <span class="seg" id="v4sp" style="margin:0"><button class="on" data-sp="1">×1</button><button data-sp="0.5">×0.5</button></span></div>
+      <div class="seg" id="v4pre" style="margin-top:10px"><button data-pv="2.5,0.5,5,earth">例題 5-4-1（L = 2.5 m）</button><button data-pv="1,0.5,5,earth">秒擺（L ≈ 1 m）</button><button data-pv="1,0.5,5,moon">搬到月球</button><button data-pv="1,0.5,60,earth">大角度 60°</button></div>
+      <div class="readout" id="v4out"></div>
+      <p class="hint">粉紅色是切線方向的分力 mg sin θ（恢復力），橘色虛線是沿繩子方向的分力 mg cos θ。改變擺錘質量，週期會變嗎？把擺角開到 60°，公式還準嗎？</p>
+    </div>
+    <div class="stack">
+      <div class="card"><h3><span class="n">1</span>NotebookLM 簡報</h3><div class="carousel" data-slides="12,13,14"></div></div>
+      <div class="card"><h3><span class="n">3</span>隨堂評量</h3><div class="quiz" data-quiz="s4"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Review ================= -->
+<section class="unit" id="review">
+  <div class="unit-head"><span class="tag">★</span><div>
+    <h2>總複習</h2>
+    <ul><li>本章重點總整理、形成性評量 10 題（附答案）、完整資訊圖表與教學影片</li></ul>
+  </div></div>
+  <div class="review-grid">
+    <div>
+      <div class="card"><h3><span class="n">1</span>NotebookLM 簡報：總整理與形成性評量</h3><div class="carousel" data-slides="1,15,16,17,18,19"></div></div>
+      <div class="card" style="margin-top:18px"><h3><span class="n">▶</span>NotebookLM 教學影片</h3>
+        <!--VIDEO-->
+        <div class="yt-player" id="mainVideo"><iframe src="https://www.youtube.com/embed/SKijVjQqDQ0?rel=0&amp;playsinline=1" title="選修物理 I 第五章 週期運動 教學影片" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+        <div class="yt-bar"><span class="hint" style="margin:0">若無法播放，請改在 YouTube 觀看</span><a href="https://www.youtube.com/watch?v=SKijVjQqDQ0" target="_blank" rel="noopener">在 YouTube 開啟 ↗</a></div>
+        <!--/VIDEO-->
+      </div>
+    </div>
+    <div class="card"><h3><span class="n">4</span>完整資訊圖表</h3><img class="full-info" src="assets/infographic.jpg" alt="週期運動章節完整資訊圖表"><div class="cap">點一下放大</div></div>
+  </div>
+</section>
+</main>
+
+<!-- ================= Tools ================= -->
+<aside class="tools" id="tools">
+  <div class="tools-head" id="toolsHead"><span class="lbl">🧰 教學工具</span><button id="toolsMin" title="收合成工具列">«</button></div>
+  <div class="tools-body">
+    <div class="tool-tabs">
+      <button class="on" data-t="lot" title="抽籤"><i>🎲</i><span>抽籤</span></button><button data-t="timer" title="計時器"><i>⏱</i><span>計時</span></button><button data-t="pen" title="畫筆"><i>✏️</i><span>畫筆</span></button>
+    </div>
+
+    <div class="tool-pane on" data-p="lot">
+      <div class="trow">座號 <input type="number" id="lotFrom" value="1" min="1"> 到 <input type="number" id="lotTo" value="30" min="1"></div>
+      <label class="chk"><input type="checkbox" id="lotNoRep" checked> 抽過的不重複</label>
+      <div class="lot-num" id="lotNum">?</div>
+      <button class="tbig" id="lotGo">🎲 開始抽籤</button>
+      <div class="lot-info" id="lotInfo">已抽：</div>
+      <div class="lot-hist" id="lotHist"></div>
+      <div class="trow"><button class="tbtn" id="lotReset">清除紀錄</button><label class="chk" style="flex:1"><input type="checkbox" id="lotBig" checked> 放大顯示</label></div>
+    </div>
+
+    <div class="tool-pane" data-p="timer">
+      <div class="timer-disp" id="tDisp">03:00</div>
+      <div class="trow">
+        <button class="tbtn" data-s="30">30秒</button><button class="tbtn" data-s="60">1分</button><button class="tbtn" data-s="180">3分</button><button class="tbtn" data-s="300">5分</button><button class="tbtn" data-s="600">10分</button>
+      </div>
+      <div class="trow">
+        <button class="tbtn" data-d="-60">−1分</button><button class="tbtn" data-d="-10">−10秒</button><button class="tbtn" data-d="10">+10秒</button><button class="tbtn" data-d="60">+1分</button>
+      </div>
+      <button class="tbig" id="tStart">▶ 開始</button>
+      <div class="trow"><button class="tbtn" id="tReset">↺ 重設</button><button class="tbtn" id="tBig">⛶ 放大</button><label class="chk"><input type="checkbox" id="tSound" checked> 鈴聲</label></div>
+    </div>
+
+    <div class="tool-pane" data-p="pen">
+      <button class="tbig" id="penToggle">✏️ 開始畫筆</button>
+      <div class="swatches" id="penColors"></div>
+      <div class="trow">粗細 <input type="range" id="penSize" min="2" max="24" value="5" style="flex:1;accent-color:var(--cyan)"></div>
+      <div class="trow" id="penModes"><button class="tbtn on" data-m="pen">畫筆</button><button class="tbtn" data-m="hl">螢光筆</button><button class="tbtn" data-m="er">橡皮擦</button></div>
+      <div class="trow"><button class="tbtn" id="penUndo">↶ 復原</button><button class="tbtn" id="penClear">🗑 全部清除</button></div>
+      <p class="hint">畫的內容會跟著頁面捲動。按 Esc 結束畫筆。</p>
+    </div>
+  </div>
+</aside>
+
+<canvas id="ink"></canvas>
+<div class="overlay" id="lightbox"><img alt="放大圖"></div>
+<div class="overlay" id="bigShow"><div><div class="bignum" id="bigNum"></div><div class="bigsub" id="bigSub">點任意處關閉</div></div></div>
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(g,x,y,s,cls='lbl',anchor='middle'){const t=el('text',{x,y,class:cls,'text-anchor':anchor,'dominant-baseline':'middle'},g);t.textContent=s;return t;}
+const D=Math.PI/180;
+function norm(d){while(d<=-Math.PI)d+=2*Math.PI;while(d>Math.PI)d-=2*Math.PI;return d;}
+function arcD(P,Q,R,r,sector){const a1=Math.atan2(Q.y-P.y,Q.x-P.x);const d=norm(Math.atan2(R.y-P.y,R.x-P.x)-a1);const a2=a1+d;
+  const x1=P.x+r*Math.cos(a1),y1=P.y+r*Math.sin(a1),x2=P.x+r*Math.cos(a2),y2=P.y+r*Math.sin(a2);
+  const s=`A${r},${r} 0 0 ${d>0?1:0} ${x2.toFixed(1)},${y2.toFixed(1)}`;
+  return sector?`M${P.x},${P.y} L${x1.toFixed(1)},${y1.toFixed(1)} ${s} Z`:`M${x1.toFixed(1)},${y1.toFixed(1)} ${s}`;}
+function midDir(P,Q,R){const a1=Math.atan2(Q.y-P.y,Q.x-P.x);return a1+norm(Math.atan2(R.y-P.y,R.x-P.x)-a1)/2;}
+function ang(P,Q,R){return Math.abs(norm(Math.atan2(Q.y-P.y,Q.x-P.x)-Math.atan2(R.y-P.y,R.x-P.x)))/D;}
+function dist(P,Q){return Math.hypot(P.x-Q.x,P.y-Q.y);}
+function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
+function drag(svg,h,onMove){h.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();h.setPointerCapture(e.pointerId);
+  const mv=ev=>onMove(svgPt(svg,ev));const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);};
+  h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);});}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const f0=v=>Math.round(v), f1=v=>(Math.round(v*10)/10).toString();
+
+/* ================= Carousel ================= */
+function buildCarousel(root){
+  const ids=root.dataset.slides.split(',').map(Number);
+  root.innerHTML=`<div class="car-stage">${ids.map((n,i)=>`<img src="assets/slides/slide${String(n).padStart(2,'0')}.jpg" alt="簡報第 ${n} 頁" class="${i?'':'on'}" draggable="false">`).join('')}
+    <button class="car-btn prev" aria-label="上一張">‹</button><button class="car-btn next" aria-label="下一張">›</button>
+    <button class="car-fs" title="全螢幕播放">⛶</button></div>
+    <div class="car-bar"><div class="dots">${ids.map((n,i)=>`<button class="dot ${i?'':'on'}" aria-label="第 ${i+1} 張"></button>`).join('')}</div><span class="count">1 / ${ids.length}</span></div>`;
+  let i=0;const st=$('.car-stage',root),imgs=$$('img',root),dots=$$('.dot',root),cnt=$('.count',root);
+  const go=k=>{i=(k+ids.length)%ids.length;imgs.forEach((im,j)=>im.classList.toggle('on',j===i));dots.forEach((d,j)=>d.classList.toggle('on',j===i));cnt.textContent=`${i+1} / ${ids.length}`;};
+  $('.prev',root).onclick=()=>go(i-1);$('.next',root).onclick=()=>go(i+1);
+  dots.forEach((d,j)=>d.onclick=()=>go(j));
+  root.tabIndex=0;
+  const key=e=>{if(e.key==='ArrowLeft'){go(i-1);e.preventDefault();}if(e.key==='ArrowRight'){go(i+1);e.preventDefault();}};
+  root.addEventListener('keydown',key);
+  document.addEventListener('keydown',e=>{if(document.fullscreenElement===st)key(e);});
+  $('.car-fs',root).onclick=()=>{document.fullscreenElement?document.exitFullscreen():st.requestFullscreen&&st.requestFullscreen();};
+  let sx=null;st.addEventListener('pointerdown',e=>{if(!e.target.closest('button'))sx=e.clientX;});
+  st.addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>50)go(i+(e.clientX<sx?1:-1));sx=null;});
+}
+$$('.carousel').forEach(buildCarousel);
+
+/* ================= Infographic crops ================= */
+const IW=1530,IH=2720;
+const CROPS={s1:[62,352,1406,510],s2:[62,880,1406,515],s3:[62,1413,1406,430],s4:[62,1864,1406,508]};
+const lb=$('#lightbox');
+function openLB(src){$('img',lb).src=src;lb.classList.add('on');}
+lb.onclick=()=>lb.classList.remove('on');
+$$('.info-crop').forEach(r=>{const[x,y,w,h]=CROPS[r.dataset.crop];
+  r.style.aspectRatio=`${w}/${h}`;r.style.backgroundImage='url(assets/infographic.jpg)';
+  r.style.backgroundSize=`${IW/w*100}% auto`;r.style.backgroundPosition=`${x/(IW-w)*100}% ${y/(IH-h)*100}%`;
+  r.onclick=()=>openLB('assets/infographic.jpg');});
+$('.full-info').onclick=()=>openLB('assets/infographic.jpg');
+
+function segTabs(root,cb){$$('button',root).forEach(b=>b.addEventListener('click',()=>{$$('button',root).forEach(x=>x.classList.toggle('on',x===b));cb(b);}));}
+/* ================= Quiz ================= */
+const QUIZ={
+ s1:[
+  {q:'某振動的頻率為 5 Hz，週期為？',o:['5 s','0.5 s','0.2 s','2 s'],a:2,e:'T = 1/f = 1/5 = 0.2 s。頻率越大，週期越短。'},
+  {q:'馬達每分鐘轉 600 轉，角速度為？',o:['20π rad/s','10π rad/s','600 rad/s','10 rad/s'],a:0,e:'f = 600 ÷ 60 = 10 Hz，ω = 2πf = 20π rad/s ≈ 62.8 rad/s；rpm 要先換成 Hz 再乘 2π。'},
+  {q:'物體在半徑 2 m 的圓周上做等速圓周運動，週期 π s，速率為？',o:['2 m/s','8 m/s','π m/s','4 m/s'],a:3,e:'ω = 2π/T = 2 rad/s，v = rω = 2 × 2 = 4 m/s。'},
+  {q:'下列何者不是週期運動？',o:['時鐘分針的轉動','自由落下的蘋果','地球繞太陽公轉','心臟的跳動'],a:1,e:'自由落體一直加速往下，不會每隔固定時間重複同樣的運動狀態，所以不是週期運動。'},
+  {q:'物體在半徑 0.5 m 的圓周上逆時針等速轉動，ω = π/2 rad/s，t = 0 時位於 x 軸正向。t = 2 s 時，物體在 x 軸上的投影位置為？',o:['−0.5 m','0','+0.5 m','−0.25 m'],a:0,e:'θ = ωt = (π/2) × 2 = π（180°），x = r cos θ = 0.5 × (−1) = −0.5 m。'},
+  {q:'同一張轉動的唱盤上，距轉軸 5 cm 的 P 點與 10 cm 的 Q 點，下列敘述何者正確？',o:['兩點的速率相同','Q 點的角速度較大','兩點的週期相同，Q 點的向心加速度是 P 點的 2 倍','P 點的向心加速度較大'],a:2,e:'同一轉盤上各點的週期、角速度都相同；v = rω 與 a = rω² 都和半徑成正比，所以 Q 點的速率與向心加速度都是 P 點的 2 倍。'},
+  {q:'地球自轉週期約 24 小時。赤道上的人隨地球自轉的角速度約為？',o:['0.26 rad/s','4.2 × 10⁻³ rad/s','15 rad/s','7.3 × 10⁻⁵ rad/s'],a:3,e:'ω = 2π/T = 2π ÷ 86400 s ≈ 7.3 × 10⁻⁵ rad/s。0.26 是「每小時」轉的弧度，15 是「每小時」轉的度數，單位都不是 rad/s。'},
+  {q:'物體做等速圓周運動，用光從側面照射，它在牆上的影子沿直線來回。關於影子的運動，何者正確？',o:['影子做等速度運動','影子的週期是圓周運動的一半','影子在中央最快、在兩端瞬間靜止','影子的最大速率是 rω²'],a:2,e:'影子的速度是圓周速度 rω 的水平分量：經過中央時速度剛好水平，最快（rω）；到兩端時速度垂直於牆，影子瞬間靜止。影子的週期和圓周運動相同。'},
+  {q:'物體在半徑 0.2 m 的圓周上做等速圓周運動，向心加速度 0.8 m/s²，週期為？',o:['0.5π s','π s','2π s','4π s'],a:1,e:'a = rω² ⇒ ω² = 0.8 ÷ 0.2 = 4，ω = 2 rad/s，T = 2π/ω = π s ≈ 3.14 s。'}],
+ s2:[
+  {q:'做簡諧運動的物體在端點時，速度與加速度的情形為？',o:['速度最大、加速度為零','速度為零、加速度為零','速度最大、加速度最大','速度為零、加速度最大'],a:3,e:'端點位移最大，恢復力最大，所以加速度最大（Aω²）；此時物體瞬間停下，速度為零。'},
+  {q:'下列哪一個加速度與位移的關係代表簡諧運動？',o:['a = 3x','a = −3x','a = −3x²','a = −3'],a:1,e:'簡諧運動的加速度與位移成正比、方向相反：a = −ω²x。a = −3x 中 ω² = 3。'},
+  {q:'簡諧運動的位置 x = 0.3 cos(2t)（x 單位 m、t 單位 s），週期與最大速率為？',o:['T = π s，v<sub>max</sub> = 0.6 m/s','T = 2 s，v<sub>max</sub> = 0.6 m/s','T = π s，v<sub>max</sub> = 1.2 m/s','T = 2π s，v<sub>max</sub> = 0.3 m/s'],a:0,e:'ω = 2 rad/s，T = 2π/ω = π s；vmax = Aω = 0.3 × 2 = 0.6 m/s。'},
+  {q:'同一個簡諧運動，若振幅變為 2 倍，週期會？',o:['變為 2 倍','變為 4 倍','不變','變為一半'],a:2,e:'T = 2π/ω，與振幅無關。振幅變大時恢復力也變大、跑得也更快，剛好抵消。'},
+  {q:'物體做振幅 0.1 m、ω = 5 rad/s 的簡諧運動。在 x = 0.08 m 處，加速度大小與速率各為？',o:['加速度 2 m/s²，速率 0.3 m/s','加速度 0.4 m/s²，速率 0.5 m/s','加速度 2 m/s²，速率 0.5 m/s','加速度 2.5 m/s²，速率 0.4 m/s'],a:0,e:'|a| = ω²x = 25 × 0.08 = 2 m/s²（指向平衡位置）；|v| = ω√(A² − x²) = 5 × √(0.01 − 0.0064) = 5 × 0.06 = 0.3 m/s。0.5 m/s 是最大速率，只在平衡位置出現。'},
+  {q:'簡諧運動的週期 6 s，物體由 x = +A 釋放。第一次到達 x = −A/2 需要多少時間？',o:['1 s','1.5 s','3 s','2 s'],a:3,e:'參考圓上 cos θ = −1/2 ⇒ θ = 120°，是 1/3 圈，t = T/3 = 2 s。1.5 s（T/4）只到平衡位置，3 s（T/2）已經到 −A。'},
+  {q:'同一個簡諧運動的 x–t 圖與 a–t 圖，下列敘述何者正確？',o:['兩圖形狀完全相同','a–t 圖是 x–t 圖上下顛倒','a–t 圖的週期是 x–t 圖的一半','a–t 圖是一條水平線'],a:1,e:'a = −ω²x，加速度永遠和位移反號，所以 a–t 圖是 x–t 圖上下顛倒（並放大 ω² 倍），兩者週期相同。加速度一直在變，不是水平線。'},
+  {q:'某生說：「簡諧運動的物體到了平衡位置，合力為零，所以會停在那裡。」下列評析何者最恰當？',o:['正確，合力為零就會靜止','正確，因為此處位移為零','錯誤，平衡位置速度最大，物體依慣性繼續運動','錯誤，平衡位置的合力其實最大'],a:2,e:'合力為零只表示「加速度為零」，不是速度為零。物體在平衡位置速度最大，依慣性衝過去，到另一邊才被恢復力減速。平衡位置的合力是零，不是最大。'},
+  {q:'某簡諧運動的最大速率 0.4 m/s、最大加速度 1.6 m/s²。振幅與週期各為？',o:['A = 0.25 m，T = π/2 s','A = 0.1 m，T = 2π s','A = 0.4 m，T = π s','A = 0.1 m，T = π/2 s'],a:3,e:'amax ÷ vmax = Aω² ÷ Aω = ω = 4 rad/s；A = vmax ÷ ω = 0.1 m；T = 2π/4 = π/2 s。'}],
+ s3:[
+  {q:'質量 0.2 kg 的物體接在彈力常數 80 N/m 的彈簧上做簡諧運動，週期為？',o:['0.1π s','0.2π s','π s','20 s'],a:0,e:'ω = √(k/m) = √400 = 20 rad/s，T = 2π/20 = 0.1π s ≈ 0.31 s。'},
+  {q:'同一條彈簧，掛的質量變為 4 倍，振動週期會？',o:['變為 4 倍','變為一半','變為 2 倍','不變'],a:2,e:'T = 2π√(m/k) ∝ √m，質量 4 倍，週期 √4 = 2 倍。'},
+  {q:'鉛直懸掛的彈簧下端掛 0.5 kg 的物體，平衡時伸長 5 cm。彈力常數為？（g = 10 m/s²）',o:['10 N/m','25 N/m','1000 N/m','100 N/m'],a:3,e:'平衡時 kd = mg，k = 5 N ÷ 0.05 m = 100 N/m。注意 5 cm 要換成 0.05 m。'},
+  {q:'同一個彈簧振子，水平放置與鉛直懸掛時的振動週期相比？',o:['鉛直較長','兩者相同','鉛直較短','要看振幅大小而定'],a:1,e:'鉛直時重力只把平衡位置往下移 d = mg/k，以新的平衡位置為中心，恢復力仍是 −kx，週期都是 2π√(m/k)。'},
+  {q:'彈力常數 50 N/m 的彈簧鉛直懸掛 0.5 kg 的物體，靜止後再向下拉 4 cm 釋放。振動過程中彈簧彈力的最大值與最小值各為？（g = 10 m/s²）',o:['7 N 與 3 N','5 N 與 0','2 N 與 0','9 N 與 1 N'],a:0,e:'平衡時伸長 d = 5 ÷ 50 = 0.1 m。最低點伸長 0.14 m，彈力 50 × 0.14 = 7 N；最高點伸長 0.06 m，彈力 50 × 0.06 = 3 N。彈力不是恢復力：恢復力（合力）在兩端都是 2 N。'},
+  {q:'某彈簧掛 0.4 kg 的物體時，測得振動週期為 0.4π s。彈簧的彈力常數為？',o:['40 N/m','10 N/m','4 N/m','100 N/m'],a:1,e:'T = 2π√(m/k) ⇒ √(0.4/k) = 0.2 ⇒ 0.4/k = 0.04 ⇒ k = 10 N/m。也可用 k = 4π²m/T² = 4π² × 0.4 ÷ 0.16π² = 10 N/m。'},
+  {q:'質量 0.5 kg 的物體接在 k = 200 N/m 的彈簧上，在光滑水平面以振幅 5 cm 振動。最大速率與最大恢復力各為？',o:['0.5 m/s 與 10 N','1 m/s 與 5 N','1 m/s 與 10 N','2 m/s 與 20 N'],a:2,e:'ω = √(200/0.5) = 20 rad/s；vmax = Aω = 0.05 × 20 = 1 m/s；Fmax = kA = 200 × 0.05 = 10 N（驗算 m × Aω² = 0.5 × 20 = 10 N）。'},
+  {q:'把兩條相同的彈簧並排（並聯）一起掛同一個物體，等效彈力常數變為 2 倍。振動週期變為原來的幾倍？',o:['2 倍','√2 倍','不變','1/√2 倍'],a:3,e:'T ∝ 1/√k，k 變 2 倍，週期變 1/√2 ≈ 0.71 倍：彈簧變「硬」，振動變快。'},
+  {q:'太空站裡處於失重狀態，無法用磅秤量體重。太空人改用「坐在彈簧連接的椅子上振動、測週期」來量質量。這個方法可行的原因是？',o:['彈簧振子的週期只由 m 與 k 決定，與重力無關','太空中彈簧的彈力常數會變大','太空中物體沒有質量','太空中振動不會停止'],a:0,e:'由 T = 2π√(m/k) 得 m = kT²/(4π²)，與重力無關，所以失重時也能量出質量。太空中物體仍有質量，只是「重量」量不出來。'}],
+ s4:[
+  {q:'擺長 0.4 m 的單擺（g = 10 m/s²），小角度擺動的週期為？',o:['0.2π s','0.4π s','4π s','0.04π s'],a:1,e:'T = 2π√(L/g) = 2π√0.04 = 2π × 0.2 = 0.4π s ≈ 1.26 s。'},
+  {q:'單擺的擺錘質量變為 2 倍（擺長不變、小角度），週期會？',o:['變為 2 倍','變為一半','變為 √2 倍','不變'],a:3,e:'T = 2π√(L/g) 與質量無關：質量大，恢復力大，但需要推動的慣性也大，兩者抵消。'},
+  {q:'單擺的擺長變為 9 倍，週期變為幾倍？',o:['3 倍','9 倍','1/3 倍','√3 倍'],a:0,e:'T ∝ √L，擺長 9 倍，週期 √9 = 3 倍。'},
+  {q:'單擺擺動時，把擺錘拉回最低點的「恢復力」是哪一個力？',o:['繩子的張力','重力沿繩子方向的分力 mg cos θ','重力沿切線方向的分力 mg sin θ','向心力'],a:2,e:'沿圓弧切線方向的只有重力分力 mg sin θ，它指向最低點，是恢復力；mg cos θ 與張力在繩子方向，負責提供向心力。'},
+  {q:'在地球上週期 2 s 的單擺，搬到月球表面（重力加速度約為地球的 1/6），週期約為？',o:['4.9 s','0.82 s','12 s','2 s'],a:0,e:'T ∝ 1/√g，g 變 1/6，週期變 √6 ≈ 2.45 倍：2 × 2.45 ≈ 4.9 s。'},
+  {q:'老式擺鐘到了夏天常會變慢。下列原因與調整方法何者正確？',o:['擺錘變重，應換輕一點的擺錘','擺桿受熱變長、週期變大，應把擺錘往上調','擺桿受熱變短、週期變小，應把擺錘往下調','天氣熱重力變小，應增加擺動的角度'],a:1,e:'擺桿熱脹變長 ⇒ T = 2π√(L/g) 變大 ⇒ 每擺一次花較久，鐘走得慢。要把擺錘往上調、縮短擺長。週期與擺錘質量、擺角（小角度）無關。'},
+  {q:'某生量得擺長 0.81 m，測得 20 次全振動共 36 s。由此求得的重力加速度約為？',o:['9.0 m/s²','10.0 m/s²','4.9 m/s²','9.87 m/s²'],a:3,e:'T = 36 ÷ 20 = 1.8 s；g = 4π²L/T² = 4π² × 0.81 ÷ 3.24 = π² ≈ 9.87 m/s²。'},
+  {q:'用單擺測重力加速度時，下列做法何者「不」恰當？',o:['從擺錘通過最低點時開始計時','擺角控制在 10° 以內','擺長只量懸點到細線末端，不含擺錘的半徑','測 20 次全振動的總時間再除以 20'],a:2,e:'擺長是懸點到「擺錘重心」的距離，只量到細線末端會讓 L 偏小，算出的 g 也偏小。其他三項都是減少誤差的正確做法。'},
+  {q:'把單擺放進以 2 m/s² 加速上升的電梯裡，與在地面上相比，週期會如何改變？',o:['變長，因為擺錘的視重變大','變短，因為有效重力加速度變為 g + a','不變，因為週期與加速度無關','變短，因為擺長縮短'],a:1,e:'加速上升的電梯中，擺錘好像處在 g + a = 12 m/s² 的重力場（視重變大），T = 2π√(L/(g + a)) 變短。擺長並沒有改變。'}]
+};
+
+function buildQuiz(root){
+  const qs=QUIZ[root.dataset.quiz];let score=0,done=0;
+  root.innerHTML=qs.map((it,k)=>`<div class="q" data-k="${k}"><p class="qt"><b>Q${k+1}</b>${it.q}</p><div class="opts">${it.o.map((o,j)=>`<button class="opt" data-j="${j}"><span>${'ABCD'[j]}</span>${o}</button>`).join('')}</div><p class="exp"></p></div>`).join('')
+    +`<div class="q-foot"><span class="score">得分 0 / ${qs.length}</span><button class="btn" data-reset>重新作答</button></div>`;
+  $$('.q',root).forEach(qd=>{const it=qs[qd.dataset.k];
+    $$('.opt',qd).forEach(b=>b.onclick=()=>{if(qd.classList.contains('answered'))return;qd.classList.add('answered');
+      const ok=+b.dataset.j===it.a;b.classList.add(ok?'right':'wrong');$$('.opt',qd)[it.a].classList.add('right');
+      const ex=$('.exp',qd);ex.textContent=(ok?'✔ 答對了！':'✘ 正解是 '+'ABCD'[it.a]+'。')+' '+it.e;ex.classList.add(ok?'ok':'no');
+      if(ok)score++;done++;$('.score',root).textContent=`得分 ${score} / ${qs.length}`+(done===qs.length&&score===qs.length?'  🎉 全對！':'');});});
+  $('[data-reset]',root).onclick=()=>buildQuiz(root);
+}
+$$('.quiz').forEach(buildQuiz);
+
+/* ================= shared physics helpers ================= */
+const G=10;
+function nf(v,d=2){if(!isFinite(v))return '—';if(Math.abs(v)<1e-9)v=0;let s=(Math.round(v*10**d)/10**d).toFixed(d);if(s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');if(s==='-0')s='0';return s.replace('-','−');}
+const sg=(v,d=2)=>(v>1e-9?'+':'')+nf(v,d);
+const par=(v,d=2)=>v<-1e-9?'('+nf(v,d)+')':nf(v,d);
+function clear(svg){while(svg.firstChild)svg.removeChild(svg.firstChild);}
+function segT(box,attr,cb){$$('button[data-'+attr+']',box).forEach(b=>b.onclick=()=>{$$('button[data-'+attr+']',box).forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset[attr],b);});}
+function niceStep(range,n=5){const raw=range/n;const p=10**Math.floor(Math.log10(raw));for(const m of [1,2,2.5,5,10])if(m*p>=raw-1e-12)return m*p;return 10*p;}
+/* plot frame with negative ranges: returns {X,Y} */
+function pframe(g,o){
+  const X=v=>o.x0+(v-o.xmin)/(o.xmax-o.xmin)*o.w, Y=v=>o.y0+o.h-(v-o.ymin)/(o.ymax-o.ymin)*o.h;
+  const xt=o.xt||niceStep(o.xmax-o.xmin,6), yt=o.yt||niceStep(o.ymax-o.ymin,4);
+  for(let v=Math.ceil(o.xmin/xt-1e-9)*xt;v<=o.xmax+1e-9;v+=xt){el('line',{x1:X(v),y1:o.y0,x2:X(v),y2:o.y0+o.h,stroke:'rgba(120,190,255,.12)'},g);txt(g,X(v),o.y0+o.h+12,nf(v),'lbl sm');}
+  for(let v=Math.ceil(o.ymin/yt-1e-9)*yt;v<=o.ymax+1e-9;v+=yt){el('line',{x1:o.x0,y1:Y(v),x2:o.x0+o.w,y2:Y(v),stroke:'rgba(120,190,255,.12)'},g);txt(g,o.x0-6,Y(v),nf(v),'lbl sm','end');}
+  const y0=(o.ymin<=0&&o.ymax>=0)?Y(0):o.y0+o.h;
+  el('line',{x1:o.x0,y1:y0,x2:o.x0+o.w,y2:y0,stroke:'#9fb6d9','stroke-width':1.5},g);
+  el('line',{x1:o.x0,y1:o.y0,x2:o.x0,y2:o.y0+o.h,stroke:'#9fb6d9','stroke-width':1.5},g);
+  if(o.xl)txt(g,o.x0+o.w,y0-12,o.xl,'lbl sm','end');
+  if(o.yl)txt(g,o.x0+4,o.y0-10,o.yl,'lbl sm','start');
+  return {X,Y};
+}
+function arrowH(g,x1,x2,y,col,w=4){
+  if(Math.abs(x2-x1)<2){el('circle',{cx:x1,cy:y,r:5,fill:col},g);return;}
+  const d=x2>x1?1:-1;el('line',{x1,y1:y,x2:x2-d*10,y2:y,stroke:col,'stroke-width':w,'stroke-linecap':'round'},g);
+  el('path',{d:`M${x2},${y} L${x2-d*14},${y-8} L${x2-d*14},${y+8} Z`,fill:col},g);
+}
+function poly(pts){return pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');}
+
+/* ================= chapter 3 helpers ================= */
+function arrow(g,x1,y1,x2,y2,col,w=3.5,dash){
+  const L=Math.hypot(x2-x1,y2-y1);
+  if(L<3){el('circle',{cx:x1,cy:y1,r:4,fill:col},g);return;}
+  const ux=(x2-x1)/L,uy=(y2-y1)/L,hs=Math.min(13,L*.45);
+  const a={x1,y1,x2:x2-ux*hs*.8,y2:y2-uy*hs*.8,stroke:col,'stroke-width':w,'stroke-linecap':'round'};
+  if(dash)a['stroke-dasharray']=dash;
+  el('line',a,g);
+  el('path',{d:`M${x2},${y2} L${x2-ux*hs-uy*hs*.5},${y2-uy*hs+ux*hs*.5} L${x2-ux*hs+uy*hs*.5},${y2-uy*hs-ux*hs*.5} Z`,fill:col},g);
+}
+/* textbook trig: sin 37 = 0.6, cos 37 = 0.8 */
+function sc(deg){if(deg===37)return[0.8,0.6];if(deg===53)return[0.6,0.8];if(deg===0)return[1,0];if(deg===90)return[0,1];if(deg===30)return[Math.sqrt(3)/2,0.5];if(deg===60)return[0.5,Math.sqrt(3)/2];return[Math.cos(deg*D),Math.sin(deg*D)];}
+function dirText(x,y){const m=Math.hypot(x,y);if(m<1e-9)return '（零向量）';
+  const ew=x>0?'東':'西',ns=y>0?'北':'南';
+  if(Math.abs(y)<1e-9)return '向'+ew;if(Math.abs(x)<1e-9)return '向'+ns;
+  const a=Math.atan2(Math.abs(y),Math.abs(x))/D;return `${ew}偏${ns} ${nf(a,1)}°`;}
+function vec(x,y,d=2){return `(${nf(x,d)}, ${nf(y,d)})`;}
+function inView(node){const r=node.getBoundingClientRect();return r.bottom>-50&&r.top<innerHeight+50;}
+
+/* ================= chapter 4 helpers ================= */
+function arrowL(g,x1,y1,x2,y2,col,label,w=4,dash,lx=0,ly=0){
+  arrow(g,x1,y1,x2,y2,col,w,dash);
+  if(label){const L=Math.hypot(x2-x1,y2-y1)||1;const t=txt(g,x2+(x2-x1)/L*16+lx,y2+(y2-y1)/L*16+ly,label,'lbl sm');t.setAttribute('fill',col);return t;}
+}
+const CY='#36e0ff',YE='#ffd84d',PK='#ff7aa8',OR='#ff9f43',GR='#3ee08f',RD='#ff5a5a',MU='#9fb6d9';
+function boxR(g,x,y,w,h,label,fill='#c98a43'){el('rect',{x,y,width:w,height:h,rx:5,fill,stroke:'#7a4f20','stroke-width':2},g);if(label)txt(g,x+w/2,y+h/2,label,'lbl sm');}
+function ground(g,x1,x2,y){el('line',{x1,y1:y,x2,y2:y,stroke:MU,'stroke-width':2.5},g);for(let x=x1;x<x2;x+=14)el('line',{x1:x,y1:y,x2:x-8,y2:y+8,stroke:'rgba(159,182,217,.45)','stroke-width':1.5},g);}
+function setRange(id,v){const r=$('#'+id);r.value=v;}
+
+/* ================= chapter 5 helpers ================= */
+const TAU=2*Math.PI, CY_='#36e0ff';
+function piText(v,d=2){ /* v in units of π, e.g. 0.6667 -> "2π/3" when nice */
+  const fr=[[0,'0'],[1/6,'π/6'],[1/4,'π/4'],[1/3,'π/3'],[1/2,'π/2'],[2/3,'2π/3'],[3/4,'3π/4'],[5/6,'5π/6'],[1,'π'],[7/6,'7π/6'],[5/4,'5π/4'],[4/3,'4π/3'],[3/2,'3π/2'],[5/3,'5π/3'],[7/4,'7π/4'],[11/6,'11π/6'],[2,'2π']];
+  for(const [x,s] of fr)if(Math.abs(v-x)<1e-6)return s;
+  return nf(v,d)+'π';
+}
+function spring(g,x1,y1,x2,y2,coils=12,amp=10,col='#cfe3ff'){
+  const L=Math.hypot(x2-x1,y2-y1)||1,ux=(x2-x1)/L,uy=(y2-y1)/L,nx=-uy,ny=ux;
+  const lead=Math.min(12,L*.12);const pts=[[x1,y1],[x1+ux*lead,y1+uy*lead]];
+  const body=L-2*lead;
+  for(let i=1;i<=coils*2;i++){const s=lead+body*(i-.5)/(coils*2);const o=(i%2?1:-1)*amp;pts.push([x1+ux*s+nx*o,y1+uy*s+ny*o]);}
+  pts.push([x2-ux*lead,y2-uy*lead],[x2,y2]);
+  el('path',{d:poly(pts),fill:'none',stroke:col,'stroke-width':2.5,'stroke-linejoin':'round'},g);
+}
+function hline(g,x1,x2,y,col,label,dash='5 5',side='end'){
+  el('line',{x1,y1:y,x2,y2:y,stroke:col,'stroke-width':1.5,'stroke-dasharray':dash},g);
+  if(label){const t=txt(g,side==='end'?x2+4:x1-4,y,label,'lbl sm',side==='end'?'start':'end');t.setAttribute('fill',col);}
+}
+function vline(g,x,y1,y2,col,label,dash='5 5'){
+  el('line',{x1:x,y1,x2:x,y2,stroke:col,'stroke-width':1.5,'stroke-dasharray':dash},g);
+  if(label){const t=txt(g,x,y1-10,label,'lbl sm');t.setAttribute('fill',col);}
+}
+const ANIM=[];
+function playBtn(btn,on){btn.textContent=on?'⏸ 暫停':'▶ 播放';}
+
+/* ================= V1: shadow of circular motion ================= */
+(function(){
+  const svg=$('#v1');let r=0.4,T=6,t=0,play=true,showV=true;
+  const CX=135,CY=145,RP=110,WY=290,GX=300,GW=200;
+  function show(){$('#v1rv').textContent=nf(r,2);$('#v1Tv').textContent=nf(T,1);}
+  function draw(){
+    clear(svg);const g=el('g',{},svg);
+    const w=TAU/T,th=w*t,R=r/0.5*RP,thm=((th%TAU)+TAU)%TAU;
+    el('line',{x1:CX-RP-12,y1:CY,x2:CX+RP+12,y2:CY,stroke:'rgba(159,182,217,.5)'},g);
+    el('line',{x1:CX,y1:CY-RP-12,x2:CX,y2:CY+RP+12,stroke:'rgba(159,182,217,.5)'},g);
+    txt(g,CX+RP+14,CY-10,'x','lbl sm','start');txt(g,CX+8,CY-RP-8,'y','lbl sm','start');
+    el('circle',{cx:CX,cy:CY,r:R,fill:'none',stroke:'rgba(54,224,255,.55)','stroke-width':2},g);
+    const px=CX+R*Math.cos(th),py=CY-R*Math.sin(th);
+    if(thm>0.03){const ar=Math.max(14,Math.min(30,R*.45));el('path',{d:`M${CX+ar},${CY} A${ar},${ar} 0 ${thm>Math.PI?1:0} 0 ${(CX+ar*Math.cos(thm)).toFixed(1)},${(CY-ar*Math.sin(thm)).toFixed(1)}`,fill:'none',stroke:YE,'stroke-width':2},g);
+      const md=thm/2;const t2=txt(g,CX+(ar+14)*Math.cos(md),CY-(ar+14)*Math.sin(md),'θ','lbl sm');t2.setAttribute('fill',YE);}
+    el('line',{x1:CX,y1:CY,x2:px,y2:py,stroke:YE,'stroke-width':2},g);
+    /* wall / shadow */
+    el('line',{x1:CX-RP-12,y1:WY,x2:CX+RP+12,y2:WY,stroke:'rgba(159,182,217,.35)','stroke-width':10,'stroke-linecap':'round'},g);
+    txt(g,CX-RP-12,WY-16,'牆上的影子','lbl sm','start');
+    for(const s of [-1,0,1]){el('line',{x1:CX+s*R,y1:WY+7,x2:CX+s*R,y2:WY+12,stroke:MU},g);}
+    txt(g,CX-R,WY+22,'−r','lbl sm');txt(g,CX+R,WY+22,'+r','lbl sm');
+    el('line',{x1:px,y1:py,x2:px,y2:WY,stroke:'rgba(255,216,77,.5)','stroke-dasharray':'4 4'},g);
+    el('circle',{cx:px,cy:WY,r:8,fill:PK},g);
+    if(showV){
+      const v=r*w,a=r*w*w,vs=Math.min(85,v*45),as=Math.min(70,a*30);
+      arrowL(g,px,py,px-Math.sin(th)*vs,py-Math.cos(th)*vs,CY_,'v',3.5);
+      arrowL(g,px,py,px-Math.cos(th)*as,py+Math.sin(th)*as,PK,'a',3.5);
+      arrow(g,px,WY,px-Math.sin(th)*vs,WY,CY_,3.5);
+    }
+    el('circle',{cx:px,cy:py,r:9,fill:'#fff',stroke:CY_,'stroke-width':3},g);
+    /* x-t trace */
+    const span=2*T,tw=((t%span)+span)%span,X=s=>GX+s/span*GW,Y=x=>CY-x/0.5*RP;
+    el('rect',{x:GX,y:CY-RP,width:GW,height:2*RP,fill:'rgba(3,12,28,.35)',stroke:'rgba(120,190,255,.18)'},g);
+    el('line',{x1:GX,y1:CY,x2:GX+GW,y2:CY,stroke:MU},g);
+    txt(g,GX,CY-RP-12,'影子位置 x (m)','lbl sm','start');txt(g,GX+GW,CY+RP+28,'t (s)','lbl sm','end');
+    for(const v of [0.5,0.25,-0.25,-0.5]){txt(g,GX-4,Y(v),nf(v,2),'lbl sm','end');el('line',{x1:GX,y1:Y(v),x2:GX+GW,y2:Y(v),stroke:'rgba(120,190,255,.1)'},g);}
+    for(let k=0;k<=4;k++)txt(g,X(k*span/4),CY+RP+12,nf(k*span/4,1),'lbl sm');
+    const full=[],now=[];for(let i=0;i<=160;i++){const s=span*i/160;full.push([X(s),Y(r*Math.cos(w*s))]);if(s<=tw)now.push([X(s),Y(r*Math.cos(w*s))]);}
+    el('path',{d:poly(full),fill:'none',stroke:'rgba(255,122,168,.25)','stroke-width':2},g);
+    if(now.length>1)el('path',{d:poly(now),fill:'none',stroke:PK,'stroke-width':2.5},g);
+    el('circle',{cx:X(tw),cy:Y(r*Math.cos(w*tw)),r:5,fill:PK},g);
+    /* readout */
+    const deg=thm/D,x=r*Math.cos(th),y=r*Math.sin(th);
+    const wTxt=piText(2/T)+' rad/s';
+    $('#v1out').innerHTML=`t = <b>${nf(t,2)}</b> s　角位置 θ = ωt = <b class="y">${nf(deg,1)}°</b>（${piText(thm/Math.PI)} rad）<br>
+      影子 x = r cos θ = <b class="p">${nf(x,3)}</b> m　（y = r sin θ = ${nf(y,3)} m）<br>
+      f = 1/T = ${nf(1/T,3)} Hz　ω = 2π/T = <b>${wTxt}</b> ≈ ${nf(w,3)} rad/s<br>
+      速率 v = rω = <b class="c">${nf(r*w,3)}</b> m/s　向心加速度 a = rω² = <b class="p">${nf(r*w*w,3)}</b> m/s²`;
+  }
+  function tick(dt){if(play){t+=dt;draw();}}
+  ANIM.push({svg,tick});
+  $('#v1r').oninput=e=>{r=+e.target.value;show();draw();};
+  $('#v1T').oninput=e=>{T=+e.target.value;show();draw();};
+  $('#v1go').onclick=()=>{play=!play;playBtn($('#v1go'),play);};
+  $('#v1reset').onclick=()=>{t=0;draw();};
+  $('#v1vec').onchange=e=>{showV=e.target.checked;draw();};
+  $$('#v1pre button').forEach(b=>b.onclick=()=>{const[rr,TT,tt]=b.dataset.pv.split(',').map(Number);r=rr;T=TT;setRange('v1r',r);setRange('v1T',T);
+    if(tt>=0){t=tt;play=false;}else{t=0;play=true;}playBtn($('#v1go'),play);show();draw();});
+  show();draw();
+})();
+
+/* ================= V2: SHM reference circle + graphs ================= */
+(function(){
+  const svg=$('#v2');let A=5,w=4,ph=0,t=0,play=false,sp=0.5;
+  const CX=88,CY=120,RP=68,TY=262,GX=205,GW=295,PAN=[{c:55,k:'x'},{c:155,k:'v'},{c:255,k:'a'}],HH=36;
+  const T=()=>TAU/w;
+  function show(){$('#v2Av').textContent=A;$('#v2wv').textContent=nf(w,1);const s=$('#v2t');s.max=(2*T()).toFixed(3);if(t>2*T())t=t%(2*T());s.value=t;}
+  function vals(s){const Am=A/100,th=w*s+ph*D;return{th,x:Am*Math.cos(th),v:-Am*w*Math.sin(th),a:-Am*w*w*Math.cos(th)};}
+  function draw(){
+    clear(svg);const g=el('g',{},svg);const Am=A/100,R=A/10*RP,q=vals(t);
+    /* reference circle */
+    el('line',{x1:CX-RP-8,y1:CY,x2:CX+RP+8,y2:CY,stroke:'rgba(159,182,217,.5)'},g);
+    el('circle',{cx:CX,cy:CY,r:R,fill:'none',stroke:'rgba(54,224,255,.55)','stroke-width':2},g);
+    txt(g,CX,CY-RP-14,'參考圓','lbl sm');
+    const px=CX+R*Math.cos(q.th),py=CY-R*Math.sin(q.th);
+    el('line',{x1:CX,y1:CY,x2:px,y2:py,stroke:YE,'stroke-width':2},g);
+    el('line',{x1:px,y1:py,x2:px,y2:TY-14,stroke:'rgba(255,216,77,.5)','stroke-dasharray':'4 4'},g);
+    el('circle',{cx:px,cy:py,r:7,fill:'#fff',stroke:CY_,'stroke-width':3},g);
+    /* track & block */
+    el('line',{x1:CX-RP-8,y1:TY+14,x2:CX+RP+8,y2:TY+14,stroke:MU,'stroke-width':2},g);
+    vline(g,CX,TY-22,TY+20,GR,'');
+    for(const s of [-1,1])el('line',{x1:CX+s*R,y1:TY+10,x2:CX+s*R,y2:TY+20,stroke:MU},g);
+    txt(g,CX-R,TY+30,'−A','lbl sm');txt(g,CX,TY+30,'0','lbl sm');txt(g,CX+R,TY+30,'+A','lbl sm');
+    el('rect',{x:px-12,y:TY-12,width:24,height:24,rx:4,fill:'#c98a43',stroke:'#7a4f20','stroke-width':2},g);
+    const vm=Am*w,am=Am*w*w;
+    if(Math.abs(q.v)>vm*0.03)arrow(g,px,TY-22,px+q.v/vm*36,TY-22,CY_,3);
+    if(Math.abs(q.a)>am*0.03)arrow(g,px,TY+40,px+q.a/am*36,TY+40,PK,3);
+    /* graphs */
+    const span=2*T(),X=s=>GX+s/span*GW;
+    const meta={x:{col:YE,max:A,unit:'cm',lab:'x (cm)',f:s=>vals(s).x*100},v:{col:CY_,max:vm,unit:'m/s',lab:'v (m/s)',f:s=>vals(s).v},a:{col:PK,max:am,unit:'m/s²',lab:'a (m/s²)',f:s=>vals(s).a}};
+    PAN.forEach(p=>{const m=meta[p.k],Y=v=>p.c-v/m.max*HH;
+      el('rect',{x:GX,y:p.c-HH-6,width:GW,height:2*HH+12,fill:'rgba(3,12,28,.35)',stroke:'rgba(120,190,255,.15)'},g);
+      el('line',{x1:GX,y1:p.c,x2:GX+GW,y2:p.c,stroke:MU},g);
+      const tl=txt(g,GX+4,p.c-HH-14,m.lab,'lbl sm','start');tl.setAttribute('fill',m.col);
+      txt(g,GX-4,Y(m.max),'+'+nf(m.max,2),'lbl sm','end');txt(g,GX-4,Y(-m.max),'−'+nf(m.max,2),'lbl sm','end');
+      const full=[],now=[];for(let i=0;i<=200;i++){const s=span*i/200,pt=[X(s),Y(m.f(s))];full.push(pt);if(s<=t+1e-9)now.push(pt);}
+      el('path',{d:poly(full),fill:'none',stroke:m.col,'stroke-width':1.5,opacity:.28},g);
+      if(now.length>1)el('path',{d:poly(now),fill:'none',stroke:m.col,'stroke-width':2.5},g);
+      el('circle',{cx:X(t),cy:Y(m.f(t)),r:5,fill:m.col},g);
+    });
+    el('line',{x1:X(t),y1:12,x2:X(t),y2:298,stroke:'rgba(255,255,255,.35)','stroke-dasharray':'3 4'},g);
+    for(let k=0;k<=4;k++)txt(g,X(k*span/4),308,k===0?'0':(['','T/2','T','3T/2','2T'][k]),'lbl sm');
+    /* readout */
+    const deg=(((q.th%TAU)+TAU)%TAU)/D,xc=q.x*100;
+    const vabs=w*Math.sqrt(Math.max(0,Am*Am-q.x*q.x));
+    $('#v2out').innerHTML=`t = <b>${nf(t,3)}</b> s（${nf(t/T(),3)} T）　參考圓角度 ${nf(deg,1)}°<br>
+      位移 x = <b class="y">${nf(xc,2)}</b> cm　速度 v = <b class="c">${nf(q.v,3)}</b> m/s　加速度 a = <b class="p">${nf(q.a,3)}</b> m/s²<br>
+      檢查 a = −ω²x = −${nf(w*w,2)} × ${par(q.x,4)} = ${nf(-w*w*q.x,3)} m/s²　|v| = ω√(A² − x²) = ${nf(vabs,3)} m/s<br>
+      週期 T = 2π/ω = <b>${piText(2/w)}</b> ≈ ${nf(T(),3)} s　v<sub>max</sub> = Aω = ${nf(vm,3)} m/s　a<sub>max</sub> = Aω² = ${nf(am,3)} m/s²`;
+  }
+  function tick(dt){if(play){t+=dt*sp;if(t>2*T())t-=2*T();$('#v2t').value=t;draw();}}
+  ANIM.push({svg,tick});
+  $('#v2A').oninput=e=>{A=+e.target.value;show();draw();};
+  $('#v2w').oninput=e=>{w=+e.target.value;t=Math.min(t,2*T());show();draw();};
+  $('#v2t').oninput=e=>{t=+e.target.value;play=false;playBtn($('#v2go'),play);draw();};
+  $('#v2go').onclick=()=>{play=!play;playBtn($('#v2go'),play);};
+  segT($('#v2ph'),'ph',v=>{ph=+v;t=0;show();draw();});
+  segT($('#v2sp'),'sp',v=>{sp=+v;});
+  function setPh(v){ph=v;$$('#v2ph button').forEach(b=>b.classList.toggle('on',+b.dataset.ph===v));}
+  const at=target=>{const d=((target-ph*D)%TAU+TAU)%TAU;return d/w;};
+  $$('#v2pre button').forEach(b=>b.onclick=()=>{const k=b.dataset.pv;play=false;playBtn($('#v2go'),play);
+    if(k==='end')t=at(0);else if(k==='eq')t=at(Math.PI/2);else if(k==='t6'){setPh(0);t=T()/6;}
+    else if(k==='ex3'){A=5;w=4;setRange('v2A',5);setRange('v2w',4);setPh(0);t=Math.acos(0.6)/4;}
+    show();draw();});
+  show();draw();
+})();
+
+/* ================= V3: spring oscillator ================= */
+(function(){
+  const svg=$('#v3');let mode='h',m=0.5,k=50,A=10,t=0,play=true,sp=0.5,prevT=null;
+  const om=()=>Math.sqrt(k/m),Tp=()=>TAU/om();
+  function show(){$('#v3mv').textContent=nf(m,1);$('#v3kv').textContent=k;$('#v3Av').textContent=A;}
+  function draw(){
+    clear(svg);const g=el('g',{},svg);const Am=A/100,w=om(),x=Am*Math.cos(w*t),v=-Am*w*Math.sin(w*t),a=-w*w*x,vm=Am*w,am=Am*w*w;
+    let extra='';
+    if(mode==='h'){
+      const EQ=290,SC=700,FY=230,bx=EQ+x*SC,BW=64,BH=52;
+      el('rect',{x:18,y:110,width:14,height:120,fill:'rgba(159,182,217,.35)'},g);ground(g,18,505,FY);
+      vline(g,EQ,96,FY,GR,'平衡位置（原長）');
+      vline(g,EQ-Am*SC,150,FY,MU,'');vline(g,EQ+Am*SC,150,FY,MU,'');
+      txt(g,EQ-Am*SC,FY+16,'−A','lbl sm');txt(g,EQ+Am*SC,FY+16,'+A','lbl sm');
+      spring(g,32,FY-BH/2,bx-BW/2,FY-BH/2,14,11);
+      boxR(g,bx-BW/2,FY-BH,BW,BH,nf(m,1)+' kg');
+      if(Math.abs(v)>vm*0.03)arrowL(g,bx,FY-BH-34,bx+v/vm*60,FY-BH-34,CY_,'v',3.5);
+      if(Math.abs(a)>am*0.03)arrowL(g,bx,FY+34,bx+a/am*60,FY+34,PK,'a',3.5);
+      extra=`彈力（恢復力）F = −kx = <b class="p">${nf(-k*x,2)}</b> N`;
+    }else{
+      const d=m*G/k,X=250,TOP=16,L0=50,SC=Math.min(1200,(232-L0)/(d+Am)),BW=56,BH=40;
+      el('rect',{x:X-70,y:TOP-8,width:140,height:8,fill:'rgba(159,182,217,.45)'},g);
+      const yNat=TOP+L0,yEq=yNat+d*SC,yd=x*SC; /* x>0 means stretched further (down) */
+      const yb=yEq+yd;
+      hline(g,X-110,X+70,yNat,MU,'原長位置');
+      hline(g,X-110,X+70,yEq,GR,'平衡位置（伸長 d）');
+      hline(g,X-110,X+70,yEq-Am*SC,'rgba(159,182,217,.6)','−A（最高點）','3 5');
+      hline(g,X-110,X+70,yEq+Am*SC,'rgba(159,182,217,.6)','+A（最低點）','3 5');
+      spring(g,X,TOP,X,yb,14,10);
+      boxR(g,X-BW/2,yb,BW,BH,nf(m,1)+' kg');
+      const by=yb+BH/2;
+      if(Math.abs(v)>vm*0.03)arrowL(g,X-BW/2-30,by,X-BW/2-30,by+v/vm*50,CY_,'v',3.5);
+      if(Math.abs(a)>am*0.03)arrowL(g,X+BW/2+30,by,X+BW/2+30,by+a/am*50,PK,'a',3.5);
+      const Fs=k*(d+x),Fmax=k*(d+Am),Fmin=k*(d-Am);
+      extra=`平衡伸長 d = mg/k = <b class="g">${nf(d*100,2)}</b> cm　目前彈簧彈力 ${Fs>=0?'（拉）':'（推）'} <b class="o">${nf(Math.abs(Fs),2)}</b> N<br>
+        彈力最大 k(d + A) = ${nf(Fmax,2)} N（最低點）　最小 k(d − A) = ${nf(Math.abs(Fmin),2)} N${Fmin<0?'（壓縮，推力）':''}（最高點）　恢復力最大 kA = ${nf(k*Am,2)} N`;
+    }
+    const T=Tp(),n=Math.floor(t/T+1e-9);
+    $('#v3out').innerHTML=`ω = √(k/m) = √(${k} ÷ ${nf(m,1)}) = ${nf(w,3)} rad/s　<span class="big">T = 2π√(m/k) = <b class="y">${nf(T,3)}</b> s</span>${prevT!==null?`（剛才 ${nf(prevT,3)} s）`:''}${mode==='v'?'　← 與水平放置相同':''}<br>
+      v<sub>max</sub> = Aω = <b class="c">${nf(vm,3)}</b> m/s　a<sub>max</sub> = Aω² = <b class="p">${nf(am,3)}</b> m/s²　x = ${nf(x*100,2)} cm<br>${extra}<br>
+      <span class="hint" style="margin:0">模擬時間 ${nf(t,2)} s，已完成 ${n} 次全振動</span>`;
+  }
+  function tick(dt){if(play){t+=dt*sp;draw();}}
+  ANIM.push({svg,tick});
+  const ch=()=>{prevT=null;show();draw();};
+  $('#v3m').oninput=e=>{m=+e.target.value;ch();};
+  $('#v3k').oninput=e=>{k=+e.target.value;ch();};
+  $('#v3A').oninput=e=>{A=+e.target.value;ch();};
+  segT($('#v3mode'),'md',v=>{mode=v;t=0;draw();});
+  segT($('#v3sp'),'sp',v=>{sp=+v;});
+  $('#v3go').onclick=()=>{play=!play;playBtn($('#v3go'),play);};
+  $('#v3reset').onclick=()=>{t=0;draw();};
+  function setMode(v){mode=v;$$('#v3mode button').forEach(b=>b.classList.toggle('on',b.dataset.md===v));}
+  $$('#v3pre button').forEach(b=>b.onclick=()=>{const p=b.dataset.pv,old=Tp();
+    if(p==='x4'){if(m*4<=2+1e-9){prevT=old;m=Math.round(m*40)/10;}else{m=0.5;prevT=Tp();m=2;}setRange('v3m',m);}
+    else if(p==='a2'){if(A*2>15){A=5;setRange('v3A',A);}prevT=Tp();A=A*2;setRange('v3A',A);}
+    else{const[md,mm,kk,aa]=p.split(',');setMode(md);m=+mm;k=+kk;A=+aa;setRange('v3m',m);setRange('v3k',k);setRange('v3A',A);prevT=null;}
+    t=0;play=true;playBtn($('#v3go'),play);show();draw();});
+  show();draw();
+})();
+
+/* ================= V4: simple pendulum ================= */
+(function(){
+  const svg=$('#v4');let L=1,m=0.5,a0=8,pl='earth',th=8*D,om=0,t=0,play=true,sp=1,showF=true;
+  const gOf=()=>pl==='moon'?G/6:pl==='lift'?G+2:G;
+  const PX=260,PY=22,SC=105;
+  function agm(a,b){for(let i=0;i<30;i++){const c=(a+b)/2;b=Math.sqrt(a*b);a=c;}return a;}
+  const T0=()=>TAU*Math.sqrt(L/gOf()),Tr=()=>T0()/agm(1,Math.cos(a0*D/2));
+  function show(){$('#v4Lv').textContent=nf(L,2);$('#v4mv').textContent=nf(m,1);$('#v4av').textContent=a0;}
+  function reset(){th=a0*D;om=0;t=0;}
+  function step(dt){const g=gOf();const f=(x,v)=>[v,-g/L*Math.sin(x)];
+    const n=Math.max(1,Math.ceil(dt/0.002)),h=dt/n;
+    for(let i=0;i<n;i++){const k1=f(th,om),k2=f(th+h/2*k1[0],om+h/2*k1[1]),k3=f(th+h/2*k2[0],om+h/2*k2[1]),k4=f(th+h*k3[0],om+h*k3[1]);
+      th+=h/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]);om+=h/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]);}t+=dt;}
+  function draw(){
+    clear(svg);const g=el('g',{},svg);const Lp=L*SC,bx=PX+Lp*Math.sin(th),by=PY+Lp*Math.cos(th),br=7+6*Math.sqrt(m);
+    el('rect',{x:PX-60,y:PY-10,width:120,height:8,fill:'rgba(159,182,217,.45)'},g);
+    el('line',{x1:PX,y1:PY,x2:PX,y2:PY+Lp+24,stroke:'rgba(159,182,217,.45)','stroke-dasharray':'4 5'},g);
+    const A0=a0*D;el('path',{d:`M${(PX-Lp*Math.sin(A0)).toFixed(1)},${(PY+Lp*Math.cos(A0)).toFixed(1)} A${Lp},${Lp} 0 0 0 ${(PX+Lp*Math.sin(A0)).toFixed(1)},${(PY+Lp*Math.cos(A0)).toFixed(1)}`,fill:'none',stroke:'rgba(255,216,77,.35)','stroke-width':2,'stroke-dasharray':'3 5'},g);
+    if(Math.abs(th)>0.02){const ar=Math.min(40,Lp*.5);const s=th>0?0:1;
+      el('path',{d:`M${PX},${PY+ar} A${ar},${ar} 0 0 ${s} ${(PX+ar*Math.sin(th)).toFixed(1)},${(PY+ar*Math.cos(th)).toFixed(1)}`,fill:'none',stroke:YE,'stroke-width':2},g);}
+    el('line',{x1:PX,y1:PY,x2:bx,y2:by,stroke:'#cfe3ff','stroke-width':2},g);
+    if(showF){const mg=40+30*m,s=Math.sin(th),c=Math.cos(th);
+      const sd=th>=0?1:-1;
+      arrowL(g,bx,by,bx,by+mg,YE,'mg',3.5,null,-sd*18,-4);
+      const tx=-mg*s*c,ty=mg*s*s; /* tangential component, toward lowest point */
+      if(Math.abs(s)>0.03)arrowL(g,bx,by,bx+tx,by+ty,PK,'mg sin θ',3.5,null,-sd*30,-16);
+      arrowL(g,bx,by,bx+mg*c*s,by+mg*c*c,OR,'mg cos θ',3,'5 4',sd*44,6);
+    }
+    el('circle',{cx:bx,cy:by,r:br,fill:'#c98a43',stroke:'#7a4f20','stroke-width':2},g);
+    txt(g,PX+70,PY-4,'L = '+nf(L,2)+' m','lbl sm','start');
+    const g0=gOf(),Tf=T0(),Tt=Tr(),diff=(Tt/Tf-1)*100,rad=a0*D,n=Math.floor(t/Tt+1e-9),gEst=4*Math.PI*Math.PI*L/(Tt*Tt);
+    $('#v4out').innerHTML=`g${pl==='lift'?'（有效）':''} = ${nf(g0,2)} m/s²　<span class="big">公式 T = 2π√(L/g) = <b class="y">${nf(Tf,3)}</b> s</span>　（質量 ${nf(m,1)} kg 不出現在公式裡）<br>
+      起始擺角 ${a0}°：弧度 ${nf(rad,4)}，sin θ₀ = ${nf(Math.sin(rad),4)}　實際週期 ${nf(Tt,3)} s，比公式${diff<0.05?'幾乎相同':`長 <b class="${diff>1?'r':'g'}">${nf(diff,2)}%</b>`}${diff>1?'（角度太大，小角度近似不準）':''}<br>
+      測 g 實驗：20 次全振動 = ${nf(20*Tt,2)} s → g = 4π²L/T² = <b>${nf(gEst,2)}</b> m/s²<br>
+      <span class="hint" style="margin:0">模擬時間 ${nf(t,2)} s，已完成 ${n} 次全振動</span>`;
+  }
+  function tick(dt){if(play){step(dt*sp);draw();}}
+  ANIM.push({svg,tick});
+  $('#v4L').oninput=e=>{L=+e.target.value;show();reset();draw();};
+  $('#v4m').oninput=e=>{m=+e.target.value;show();draw();};
+  $('#v4a').oninput=e=>{a0=+e.target.value;show();reset();draw();};
+  segT($('#v4pl'),'pl',v=>{pl=v;reset();draw();});
+  segT($('#v4sp'),'sp',v=>{sp=+v;});
+  $('#v4go').onclick=()=>{play=!play;playBtn($('#v4go'),play);};
+  $('#v4reset').onclick=()=>{reset();draw();};
+  $('#v4f').onchange=e=>{showF=e.target.checked;draw();};
+  $$('#v4pre button').forEach(b=>b.onclick=()=>{const p=b.dataset.pv.split(',');L=+p[0];m=+p[1];a0=+p[2];pl=p[3];
+    setRange('v4L',L);setRange('v4m',m);setRange('v4a',a0);$$('#v4pl button').forEach(x=>x.classList.toggle('on',x.dataset.pl===pl));
+    reset();play=true;playBtn($('#v4go'),play);show();draw();});
+  show();draw();
+})();
+
+/* ================= animation loop ================= */
+(function(){let last=performance.now();
+  function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;ANIM.forEach(a=>{if(inView(a.svg))a.tick(dt);});requestAnimationFrame(loop);}
+  requestAnimationFrame(loop);})();
+/* ================= Tools panel ================= */
+(function(){
+  const tools=$('#tools'),head=$('#toolsHead');
+  /* 收合／展開：收合時只剩左側圖示列，頁面內容自動讓位（body.tools-min） */
+  const MINKEY='lesson-tools-min';
+  function setMin(m){tools.classList.toggle('min',m);document.body.classList.toggle('tools-min',m);
+    const b=$('#toolsMin');b.textContent=m?'»':'«';b.title=m?'展開教學工具':'收合成工具列';
+    try{localStorage.setItem(MINKEY,m?'1':'0');}catch(e){}}
+  let saved=null;try{saved=localStorage.getItem(MINKEY);}catch(e){}
+  setMin(saved!==null?saved==='1':innerWidth<900);
+  $$('.tool-tabs button').forEach(b=>b.onclick=()=>{$$('.tool-tabs button').forEach(x=>x.classList.toggle('on',x===b));$$('.tool-pane').forEach(p=>p.classList.toggle('on',p.dataset.p===b.dataset.t));if(tools.classList.contains('min'))setMin(false);});
+  $('#toolsMin').onclick=e=>{e.stopPropagation();setMin(!tools.classList.contains('min'));};
+
+  /* big overlay */
+  const big=$('#bigShow');let bigMode=null;
+  big.onclick=()=>{big.classList.remove('on','alarm');bigMode=null;};
+  function showBig(text,sub,mode){$('#bigNum').textContent=text;$('#bigSub').textContent=sub;big.classList.add('on');bigMode=mode;}
+
+  /* audio */
+  let ac=null;function beep(times=3){if(!$('#tSound').checked)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+    for(let i=0;i<times;i++){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=880;o.connect(g);g.connect(ac.destination);
+      const t0=ac.currentTime+i*0.45;g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.4,t0+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+0.35);o.start(t0);o.stop(t0+0.4);}}catch(e){}}
+
+  /* lottery */
+  let drawn=[],rolling=false;
+  function pool(){const a=+$('#lotFrom').value,b=+$('#lotTo').value,lo=Math.min(a,b),hi=Math.max(a,b);const arr=[];for(let i=lo;i<=hi;i++)if(!$('#lotNoRep').checked||!drawn.includes(i))arr.push(i);return arr;}
+  function hist(){$('#lotHist').innerHTML=drawn.map(n=>`<span>${n}</span>`).join('');$('#lotInfo').textContent=`已抽 ${drawn.length} 位，剩 ${pool().length} 位可抽`;}
+  $('#lotGo').onclick=()=>{if(rolling)return;const p=pool();if(!p.length){$('#lotNum').textContent='抽完';return;}
+    rolling=true;const num=$('#lotNum');const t0=performance.now();
+    const tick=()=>{num.textContent=p[Math.floor(Math.random()*p.length)];if(performance.now()-t0<1300){setTimeout(tick,60+(performance.now()-t0)/12);}
+      else{const pick=p[Math.floor(Math.random()*p.length)];num.textContent=pick;drawn.push(pick);hist();rolling=false;beep(1);
+        if($('#lotBig').checked)showBig(pick,'抽中座號 · 點任意處關閉','lot');}};
+    tick();};
+  $('#lotReset').onclick=()=>{drawn=[];$('#lotNum').textContent='?';hist();};
+  ['lotFrom','lotTo','lotNoRep'].forEach(id=>$('#'+id).onchange=hist);hist();
+
+  /* timer */
+  let total=180,remain=180000,endAt=0,running=false,iv=null;
+  const disp=$('#tDisp'),startBtn=$('#tStart');
+  const fmt=ms=>{const s=Math.ceil(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
+  function render(){disp.textContent=fmt(remain);if(bigMode==='timer')$('#bigNum').textContent=fmt(remain);}
+  function stop(){running=false;clearInterval(iv);startBtn.textContent=remain>0?'▶ 繼續':'▶ 開始';startBtn.classList.remove('stop');}
+  function set(sec){stop();total=Math.max(0,sec);remain=total*1000;disp.classList.remove('alarm');big.classList.remove('alarm');startBtn.textContent='▶ 開始';render();}
+  startBtn.onclick=()=>{if(running){remain=Math.max(0,endAt-Date.now());stop();render();return;}
+    if(remain<=0)remain=total*1000;if(remain<=0)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();}catch(e){}
+    disp.classList.remove('alarm');big.classList.remove('alarm');
+    running=true;endAt=Date.now()+remain;startBtn.textContent='⏸ 暫停';startBtn.classList.add('stop');
+    iv=setInterval(()=>{remain=Math.max(0,endAt-Date.now());render();if(remain<=0){stop();disp.classList.add('alarm');if(bigMode==='timer'){big.classList.add('alarm');$('#bigSub').textContent='時間到！點任意處關閉';}beep(4);}},200);};
+  $('#tReset').onclick=()=>set(total);
+  $$('[data-s]').forEach(b=>b.onclick=()=>set(+b.dataset.s));
+  $$('[data-d]').forEach(b=>b.onclick=()=>{const cur=running?Math.max(0,endAt-Date.now()):remain;const nv=Math.max(0,cur+(+b.dataset.d)*1000);
+    if(running){endAt=Date.now()+nv;remain=nv;}else{remain=nv;total=Math.ceil(nv/1000);}disp.classList.remove('alarm');render();});
+  $('#tBig').onclick=()=>showBig(fmt(remain),running?'計時中 · 點任意處關閉':'點任意處關閉','timer');
+
+  /* pen */
+  const cv=$('#ink'),ctx=cv.getContext('2d');let strokes=[],cur=null,active=false,color='#ff5a5a',mode='pen';
+  const COLORS=['#ff5a5a','#ffd84d','#36e0ff','#3ee08f','#ffffff','#000000'];
+  $('#penColors').innerHTML=COLORS.map((c,i)=>`<button class="sw ${i?'':'on'}" style="background:${c}" data-c="${c}" aria-label="顏色"></button>`).join('');
+  $$('#penColors .sw').forEach(b=>b.onclick=()=>{color=b.dataset.c;$$('#penColors .sw').forEach(x=>x.classList.toggle('on',x===b));if(mode==='er')setMode('pen');});
+  function setMode(m){mode=m;$$('#penModes button').forEach(x=>x.classList.toggle('on',x.dataset.m===m));}
+  $$('#penModes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+  function size(){const d=devicePixelRatio||1;cv.width=innerWidth*d;cv.height=innerHeight*d;ctx.setTransform(d,0,0,d,0,0);redraw();}
+  function redraw(){ctx.clearRect(0,0,innerWidth,innerHeight);const sx=scrollX,sy=scrollY;
+    for(const s of strokes){if(s.pts.length<1)continue;ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+      ctx.globalCompositeOperation=s.mode==='er'?'destination-out':'source-over';ctx.globalAlpha=s.mode==='hl'?0.35:1;
+      ctx.strokeStyle=s.color;ctx.lineWidth=s.mode==='hl'?s.size*3:(s.mode==='er'?s.size*4:s.size);
+      ctx.beginPath();ctx.moveTo(s.pts[0][0]-sx,s.pts[0][1]-sy);for(const p of s.pts)ctx.lineTo(p[0]-sx,p[1]-sy);if(s.pts.length===1)ctx.lineTo(s.pts[0][0]-sx+0.1,s.pts[0][1]-sy);ctx.stroke();ctx.restore();}}
+  let raf=0;const sched=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;redraw();});};
+  addEventListener('resize',size);addEventListener('scroll',()=>{if(strokes.length)sched();},{passive:true});
+  cv.addEventListener('pointerdown',e=>{if(!active)return;cv.setPointerCapture(e.pointerId);cur={mode,color,size:+$('#penSize').value,pts:[[e.clientX+scrollX,e.clientY+scrollY]]};strokes.push(cur);sched();});
+  cv.addEventListener('pointermove',e=>{if(!cur)return;cur.pts.push([e.clientX+scrollX,e.clientY+scrollY]);sched();});
+  const end=()=>{cur=null;};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  cv.addEventListener('wheel',e=>{scrollBy(0,e.deltaY);},{passive:true});
+  function setActive(on){active=on;cv.classList.toggle('active',on);document.body.classList.toggle('inking',on);
+    const b=$('#penToggle');b.textContent=on?'⏹ 結束畫筆':'✏️ 開始畫筆';b.classList.toggle('stop',on);}
+  $('#penToggle').onclick=()=>setActive(!active);
+  $('#penUndo').onclick=()=>{strokes.pop();redraw();};
+  $('#penClear').onclick=()=>{strokes=[];redraw();};
+  addEventListener('keydown',e=>{if(e.key==='Escape'){if(active)setActive(false);lb.classList.remove('on');big.classList.remove('on','alarm');bigMode=null;}
+    if((e.ctrlKey||e.metaKey)&&e.key==='z'&&active){strokes.pop();redraw();e.preventDefault();}});
+  size();
+})();
+
+/* ================= Superscript exponents =================
+   把文字裡的 a^(m/n)、2^√2、2^1.41 自動改成真正的上標（HTML 用 <sup>，SVG 用縮小上移的 tspan）。
+   互動圖形每次重畫的文字也會被 MutationObserver 自動轉換。 */
+(function(){
+  const RE=/\^(\((?:[^()]|\([^()]*\))*\)|√?[0-9A-Za-z.]+)/g;
+  const SVGNS='http://www.w3.org/2000/svg';
+  function fix(t){
+    const s=t.nodeValue,p=t.parentNode;if(!s||s.indexOf('^')<0||!p)return;
+    if(p.closest&&p.closest('script,style,textarea,title'))return;
+    const svg=p instanceof SVGElement;const frag=document.createDocumentFragment();let last=0,m;RE.lastIndex=0;
+    const plain=x=>{if(!x)return;if(svg){const ts=document.createElementNS(SVGNS,'tspan');ts.textContent=x;frag.appendChild(ts);}else frag.appendChild(document.createTextNode(x));};
+    while((m=RE.exec(s))){
+      plain(s.slice(last,m.index));
+      let e=m[1];if(e[0]==='('&&e[e.length-1]===')')e=e.slice(1,-1);
+      if(svg){const ts=document.createElementNS(SVGNS,'tspan');ts.setAttribute('baseline-shift','super');ts.setAttribute('font-size','72%');ts.textContent=e;frag.appendChild(ts);}
+      else{const su=document.createElement('sup');su.className='ex';su.textContent=e;frag.appendChild(su);}
+      last=RE.lastIndex;}
+    if(!last)return;plain(s.slice(last));p.replaceChild(frag,t);
+  }
+  function scan(root){
+    if(root.nodeType===3){fix(root);return;}
+    if(root.nodeType!==1)return;
+    const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.indexOf('^')>=0?1:3});
+    const list=[];while(w.nextNode())list.push(w.currentNode);list.forEach(fix);
+  }
+  scan(document.body);
+  new MutationObserver(ms=>ms.forEach(mu=>{if(mu.type==='characterData')fix(mu.target);else mu.addedNodes.forEach(scan);}))
+    .observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
+
+/* nav highlight */
+(function(){const links=$$('nav.top a');const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id));});},{rootMargin:'-40% 0px -55% 0px'});
+  $$('.unit').forEach(s=>io.observe(s));})();
+/* ================= Vector arrows (U+20D7 is missing in the web font) ================= */
+(function(){
+  const RE=/(\S)\u20D7/g;
+  function fix(root){
+    const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);const list=[];
+    while(w.nextNode()){const n=w.currentNode;if(n.nodeValue.indexOf('\u20D7')>=0)list.push(n);}
+    list.forEach(n=>{
+      if(n.parentNode.closest&&n.parentNode.closest('svg')){n.nodeValue=n.nodeValue.replace(/\u20D7/g,'');return;}
+      const span=document.createElement('span');
+      span.innerHTML=n.nodeValue.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(RE,(m,ch)=>'<span class="vec">'+ch+'</span>');
+      n.replaceWith(...span.childNodes);
+    });
+  }
+  fix(document.body);
+  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(nd=>{if(nd.nodeType===1)fix(nd);else if(nd.nodeType===3&&nd.parentNode)fix(nd.parentNode);}))).observe(document.body,{childList:true,subtree:true,characterData:false});
+})();
+</script>
+</body>
+</html>
